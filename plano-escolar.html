@@ -178,7 +178,35 @@ form textarea{min-height:64px;resize:vertical}
 .status{font-size:13px;color:var(--muted)}
 @media (max-width:519px){.trow{grid-template-columns:1fr 1fr auto}.trow .tm{grid-column:1/3}}
 @media (prefers-reduced-motion:reduce){.plan,.room,.card{transition:none}.model{animation:none}}
+/* Modo incrustado (iframe dentro de la página de la escuela): usa todo el ancho y el alto de la pantalla del visitante */
+html.embed,html.embed body{min-height:0}
+html.embed{overflow:hidden;--sz-maxw:1880px;--sz-stage:620px}
+html.embed.fs{overflow:auto}
+html.embed body{padding:12px 8px 20px}
+html.embed .wrap,html.embed #imgview,html.embed .apptabs{max-width:none}
+html.embed #sismo-host{margin-inline:-8px}
 </style>
+<script>
+/* Comunicación con la página que contiene el plano (index.html) */
+(function(){
+  if(window.parent===window||!/[?&]embed=1(&|$)/.test(location.search))return;
+  var root=document.documentElement;root.classList.add('embed');
+  var vp={h:0,top:0,vis:0,fs:false};window.PLANO_EMBED=vp;
+  var last=0;
+  function report(force){var b=document.body;if(!b)return;var h=Math.ceil(b.getBoundingClientRect().bottom-root.getBoundingClientRect().top);if(force||Math.abs(h-last)>1){last=h;parent.postMessage({type:'plano-altura',height:h},'*')}}
+  function stageH(){var w=root.clientWidth,h=Math.round(Math.min(1100,Math.max(420,vp.h-(vp.fs?90:150))));if(w<600)h=Math.min(h,Math.max(400,Math.round(w*1.1)));return h}
+  function applyVP(){if(vp.h)root.style.setProperty('--sz-stage',stageH()+'px')}
+  addEventListener('message',function(e){
+    if(e.source!==window.parent||!e.data||e.data.type!=='plano-vp')return;
+    var d=e.data;vp.h=+d.h||0;vp.top=+d.top||0;vp.vis=+d.vis||0;vp.fs=!!d.fs;
+    root.classList.toggle('fs',vp.fs);applyVP();
+    dispatchEvent(new Event('plano-vp'));report(true);
+  });
+  addEventListener('resize',applyVP);
+  document.addEventListener('DOMContentLoaded',function(){report(true);new ResizeObserver(function(){report()}).observe(document.body)});
+  window.planoArriba=function(){parent.postMessage({type:'plano-arriba'},'*')};
+})();
+</script>
 
 <nav class="apptabs" role="tablist" aria-label="Secciones">
   <button class="apptab" role="tab" id="tab-plano" aria-selected="true" aria-controls="view-plano">Plano de la escuela</button>
@@ -253,7 +281,7 @@ form textarea{min-height:64px;resize:vertical}
 *{box-sizing:border-box;min-width:0}
 .sz{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--b);overflow-x:clip}
 h1,h2,h3{font-family:var(--d);line-height:1.08;text-wrap:balance;margin:0}
-.in{max-width:1320px;margin:0 auto;padding:0 max(3vw,12px)}
+.in{max-width:var(--sz-maxw,1320px);margin:0 auto;padding:0 max(3vw,12px)}
 button,select,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--p1);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
@@ -270,7 +298,7 @@ button,select,input{font:inherit;color:inherit}:focus-visible{outline:3px solid 
 .board{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:0 0 14px 14px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 340px}
 .mapc{position:relative;min-width:0;border-right:1px solid var(--line)}
 @media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}.mapc{border-right:0}}
-.stage{height:clamp(440px,68vh,680px);perspective:1500px;perspective-origin:50% 35%;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage{height:var(--sz-stage,clamp(440px,68vh,680px));perspective:1500px;perspective-origin:50% 35%;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .stage.drag{cursor:grabbing}.stage.drag .plan{transition:none}
 .plan{position:relative;width:774px;height:404px;flex:none;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 .ground{position:absolute;inset:-14px;background:var(--ground);border-radius:10px;box-shadow:0 0 0 1px var(--line)}
@@ -311,7 +339,7 @@ svg.rt{position:absolute;left:0;top:0;width:774px;height:404px;overflow:visible;
 .lg{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 5px;cursor:pointer;font:600 14px var(--b);box-shadow:0 2px 8px rgba(0,0,0,.1);text-align:left}
 .lg i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 14px var(--d);font-style:normal;flex:none}
 .lg span{color:var(--muted);font-weight:400}
-.info{position:relative;background:var(--paper);overflow:auto;max-height:calc(clamp(440px,68vh,680px) + 100px)}
+.info{position:relative;background:var(--paper);overflow:auto;max-height:calc(var(--sz-stage,clamp(440px,68vh,680px)) + 100px)}
 .info .hd{padding:16px 50px 14px 18px;color:#fff}.info .hd b{display:block;font:800 26px/1.1 var(--d)}.info .hd span{font-size:14px;opacity:.95}
 .info .bdy{padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px;font-size:15px}
 .nums{display:flex;gap:8px}.nums div{flex:1;background:var(--bg);border-radius:8px;padding:6px 10px}.nums b{display:block;font:800 20px/1.1 var(--d);white-space:nowrap}.nums span{font-size:12.5px;color:var(--muted)}
@@ -329,7 +357,7 @@ svg.rt{position:absolute;left:0;top:0;width:774px;height:404px;overflow:visible;
 .walker{position:absolute;width:0;height:0;transform-style:preserve-3d;pointer-events:none;z-index:3}
 .stage.walking~.ctrls{display:none}.pad[hidden],.hud[hidden]{display:none}
 @media(min-width:601px){.hud{flex-wrap:nowrap;white-space:nowrap}}
-@media(max-width:900px){.info{max-height:none;border-top:1px solid var(--line)}}@media(max-width:600px){.legend{flex-wrap:nowrap;overflow-x:auto}.legend .lg{flex:none;font-size:13px}.legend .lg span{display:none}.stage{height:420px}.ctrls{top:60px}}
+@media(max-width:900px){.info{max-height:none;border-top:1px solid var(--line)}}@media(max-width:600px){.legend{flex-wrap:nowrap;overflow-x:auto}.legend .lg{flex:none;font-size:13px}.legend .lg span{display:none}.stage{height:var(--sz-stage,420px)}.ctrls{top:60px}}
 
 
 .who{padding-top:28px;padding-bottom:8px}.who h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
@@ -462,7 +490,7 @@ footer{padding:16px 0 28px;color:var(--muted);font-size:14px}
         <li>La Coordinación Estatal autoriza y supervisa los Programas Internos y de Seguridad y Emergencia Escolar.</li>
         <li><a href="https://www.oaxaca.gob.mx/proteccioncivil/wp-content/uploads/sites/26/2024/10/GUIAPROGRAMAINTERNO2024.pdf">Guía del Programa Interno (CEPCO)</a>.</li></ul></div>
       <div class="card"><h3>Antes de hacerlo oficial</h3><ul>
-        <li>Recorrer cada ruta y anotar las puertas reales.</li><li>Medir los pasos marcados en amarillo.</li><li>Confirmar que la zona poniente (Punto 3) es terreno abierto y amplio.</li><li>Ruta y acompañante para alumnos con discapacidad.</li><li>Validar con Protección Civil municipal o CEPCO.</li></ul></div>
+        <li>Recorrer cada ruta y anotar las puertas reales.</li><li>Medir los pasos marcados en amarillo.</li><li>Confirmar que la plaza cívica (Punto 3) tiene espacio para todos los grupos que llegan ahí, lejos de ventanas y techumbres.</li><li>Ruta y acompañante para alumnos con discapacidad.</li><li>Validar con Protección Civil municipal o CEPCO.</li></ul></div>
     </div>
   </details>
 </section>
@@ -504,10 +532,11 @@ const ROOMS=RAW.map(r=>({id:r[0],name:r[1],x:r[2],y:r[3],w:r[4],h:r[5],nave:r[6]
 const OBST=ROOMS.filter(r=>r.kind==='house'||r.kind==='roof');
 // Sin paso entre Nave 14 (A22) y Techado 1 (confirmado en sitio)
 const NOPASS=[{id:'sin-paso-n14-t1',name:'Sin paso',x:436,y:124,w:47,h:11,kind:'house',type:'muro'}];OBST.push(...NOPASS);
+// Punto 3 en la plaza cívica, entre la Nave 3 (Dirección, Admin. T1) y Contraloría
 // Espacios que, por recorrido real, se unen a otro punto de reunión
-const FORCE={'taller-n11':'PR2','bano-general':'PR2','a13':'PR1','a14':'PR1','a15':'PR1','bano-n10':'PR1','bodega-n10':'PR1'};
-const PR={PR1:{n:'Punto de reunión 1',d:'Cancha, lado norte',p:[585,110]},PR2:{n:'Punto de reunión 2',d:'Cancha, lado sur-oriente',p:[680,175]},PR3:{n:'Punto de reunión 3',d:'Zona poniente, junto al estacionamiento',p:[40,222]}};
-const N={PR1:[585,110],PR2:[680,175],PR3:[40,222],P:[38,150],PN:[38,60],H1a:[95,166],W1:[121,168],H1b:[160,166],S1:[200,45],S2:[200,110],S3:[200,166],H1c:[245,166],X0:[275,25],X1:[275,72],M1:[292,78],M2:[292,120],H1d:[292,166],
+const FORCE={'taller-n11':'PR2','bano-general':'PR2','cafeteria':'PR2','a23':'PR2','a13':'PR1','a14':'PR1','a15':'PR1','a16':'PR1','taller-n12':'PR1','bano-n10':'PR1','bodega-n10':'PR1'};
+const PR={PR1:{n:'Punto de reunión 1',d:'Cancha, lado norte',p:[585,110]},PR2:{n:'Punto de reunión 2',d:'Cancha, lado sur-oriente',p:[680,175]},PR3:{n:'Punto de reunión 3',d:'Plaza cívica (frente a Dirección, Admin. T1 y Contraloría)',p:[225,228]}};
+const N={PR1:[585,110],PR2:[680,175],PR3:[225,228],P:[38,150],PN:[38,60],H1a:[95,166],W1:[121,168],H1b:[160,166],S1:[200,45],S2:[200,110],S3:[200,166],H1c:[245,166],X0:[275,25],X1:[275,72],M1:[292,78],M2:[292,120],H1d:[292,166],
 E1:[374,80],E2:[374,120],G0:[374,153],Q:[380,188],N1:[423,30],N2:[423,80],N3:[423,130],G1:[423,151],F1:[500,130],FN:[505,45],FE:[490,90],P1:[352,232],K0:[326,252],
 W2:[121,258],W2b:[121,277],WA:[100,277],WB:[79,277],AD:[165,258],C1:[225,188],C2:[225,258],C3:[225,320],C3b:[225,345],C4:[225,392],W3:[121,388],B1:[290,340],BOT:[290,370],K1:[326,336],
 R1:[393,262],R2:[393,336],R3:[432,262],R4:[432,334],R5:[520,334],R6:[597,334],FS:[597,242],FW:[500,192],T:[670,247],SE:[660,368],SE2:[760,368],SE3:[760,250]};
@@ -515,10 +544,10 @@ R1:[393,262],R2:[393,336],R3:[432,262],R4:[432,334],R5:[520,334],R6:[597,334],FS
 const CORR={cn:['Pasillo central norte',58],ct:['Corredor transversal',28],pk:['Estacionamiento',46],cs:['Pasillo central sur',45],po:['Pasillo poniente',14],ad:['Pasillo de administración',21],
 ga:['Paso entre galera y prefectura',15],nb:['Pasillo inferior (biblioteca–baños)',28],ca:['Paso cafetería–Taller de Ofimática',7],pt:['Patio central',40],nv:['Pasillo Naves 9 y 10',30],x8:['Paso entre Naves 8 y 10',10],
 e13:['Pasillo poniente de Nave 13',20],pn:['Paso entre Taller de Informática y Nave 13',14],n1314:['Pasillo entre Naves 13 y 14',26],sn:['Salida norte a la cancha',36],
-bg:['Paso del baño general',14],sur:['Corredor sur (Nave 15)',12],t16:['Paso Techado 2–Taller de Turismo',20],ts:['Paso entre talleres 16 y 17',45],se:['Perímetro sur-oriente',30],ce:['Cancha',200]};
-const EDGES=[['S1','S2','cn'],['S2','S3','cn'],['P','PR3','pk'],['PN','P','pk'],['H1a','P','pk'],['H1a','W1','ct'],['W1','H1b','ct'],['H1b','S3','ct'],['S3','H1c','ct'],['H1c','H1d','ct'],['H1d','G0','ct'],['H1d','Q','ct'],
+bg:['Paso del baño general',14],sur:['Corredor sur (Nave 15)',12],t16:['Paso Techado 2–Taller de Turismo',20],ts:['Paso entre talleres 16 y 17',45],se:['Perímetro sur-oriente',30],ce:['Cancha',200],pc:['Plaza cívica',46]};
+const EDGES=[['S1','S2','cn'],['S2','S3','cn'],['C1','PR3','pc'],['PR3','C2','pc'],['PN','P','pk'],['H1a','P','pk'],['H1a','W1','ct'],['W1','H1b','ct'],['H1b','S3','ct'],['S3','H1c','ct'],['H1c','H1d','ct'],['H1d','G0','ct'],['H1d','Q','ct'],
 ['S3','C1','cs'],['C1','C2','cs'],['C2','C3','cs'],['C3','C3b','cs'],['C3b','C4','cs'],['W1','W2','po'],['W2','W2b','po'],['W2b','W3','po'],['W2','AD','ad'],['AD','C2','ad'],
-['W2b','WA','ga'],['WA','WB','ga'],['WB','PR3','ga'],['W3','C4','nb'],['C4','BOT','nb'],['BOT','B1','nb'],['C3b','B1','nb'],['B1','K1','ca'],['K1','R2','ca'],
+['W2b','WA','ga'],['WA','WB','ga'],['W3','C4','nb'],['C4','BOT','nb'],['BOT','B1','nb'],['C3b','B1','nb'],['B1','K1','ca'],['K1','R2','ca'],
 ['G0','Q','pt'],['Q','P1','pt'],['P1','K0','pt'],['K0','K1','pt'],['P1','R1','pt'],['Q','R1','pt'],['X0','X1','x8'],['X1','M1','x8'],['M1','M2','nv'],['M2','H1d','nv'],['M1','E1','nv'],
 ['E1','E2','e13'],['E2','G0','e13'],['G0','G1','pn'],['N1','N2','n1314'],['N2','N3','n1314'],['N3','G1','n1314'],['N1','FN','sn'],
 ['R1','R2','bg'],['R1','R3','bg'],['R3','R4','bg'],['R2','R4','sur'],['R4','R5','sur'],['R5','R6','sur'],['R6','FS','t16'],['T','SE','ts'],['R6','SE','se'],['SE','SE2','se'],['SE2','SE3','se'],
@@ -562,7 +591,7 @@ const m=u=>u*st.cm/279,sec=u=>Math.round(30+m(u)),fmtT=s=>s<60?s+' s':Math.floor
 let R={},flow={};
 function compute(){const act=['PR1','PR2','PR3'].filter(k=>!st.off.includes(k));R=solve(new Set(st.blocked),act);flow={};
   ROUTABLE.forEach(r=>{const x=R[r.id];if(!x)return;for(let i=0;i<x.path.length-1;i++){const a=x.path[i],b=x.path[i+1],k=ekey(a,b);flow[k]=flow[k]||{a,b,n:0,pr:x.pr};flow[k].n+=occ(r)}})}
-const corrs=x=>{const o=[];for(let i=0;i<x.path.length-1;i++){const c=ECORR[ekey(x.path[i],x.path[i+1])];if(o[o.length-1]!==c)o.push(c)}return o.filter(c=>c!=='ce'&&c!=='pk')};
+const corrs=x=>{const o=[];for(let i=0;i<x.path.length-1;i++){const c=ECORR[ekey(x.path[i],x.path[i+1])];if(o[o.length-1]!==c)o.push(c)}return o.filter(c=>c!=='ce'&&c!=='pk'&&c!=='pc')};
 
 /* ---------- maqueta 3D ---------- */
 const plan=SR.getElementById('plan'),stage=SR.getElementById('stage');
@@ -647,7 +676,7 @@ function camera(){
 /* ---------- textos ---------- */
 function legend(){
   const agg={};ROUTABLE.forEach(r=>{const x=R[r.id];if(x)agg[x.pr]=(agg[x.pr]||0)+1});
-  SR.getElementById('legend').innerHTML=Object.keys(PR).filter(k=>!st.off.includes(k)).map(k=>`<button type="button" class="lg" data-v="${k}" style="${st.view===k?'box-shadow:0 0 0 2px '+PRC[k].c:''}"><i style="background:${PRC[k].c}">${PRC[k].k}</i>${esc(PR[k].d.replace(', junto al estacionamiento',''))} <span>${agg[k]||0} espacios</span></button>`).join('');
+  SR.getElementById('legend').innerHTML=Object.keys(PR).filter(k=>!st.off.includes(k)).map(k=>`<button type="button" class="lg" data-v="${k}" style="${st.view===k?'box-shadow:0 0 0 2px '+PRC[k].c:''}"><i style="background:${PRC[k].c}">${PRC[k].k}</i>${esc(PR[k].d.replace(/ \(.*\)$/,''))} <span>${agg[k]||0} espacios</span></button>`).join('');
   SR.getElementById('legend').querySelectorAll('.lg').forEach(b=>b.onclick=()=>setView(st.view===b.dataset.v?'all':b.dataset.v));
 }
 function info(){
@@ -655,7 +684,7 @@ function info(){
   if(!r){if(st.view==='all'){el.innerHTML=`<div class="hd" style="background:var(--nom)"><b>Busca tu salón</b><span>Su color te dice a qué punto ir</span></div><div class="bdy"><span>Sigue las flechas de ese color hasta el letrero verde. Toca tu salón en el mapa para ver tu ruta exacta.</span><button type="button" class="walkbtn" id="freeW">Recorrer la escuela caminando</button>`+Object.keys(PR).filter(k=>!st.off.includes(k)).map(k=>`<button type="button" class="lg" data-v="${k}"><i style="background:${PRC[k].c}">${PRC[k].k}</i>Ver mapa del Punto ${PRC[k].k}</button>`).join('')+`</div>`;el.querySelectorAll('.lg').forEach(b=>b.onclick=()=>setView(b.dataset.v));el.querySelector('#freeW').onclick=()=>startFree();return}
     const k=st.view,ls=ROUTABLE.filter(q=>R[q.id]&&R[q.id].pr===k);
     el.innerHTML=`<div class="hd" style="background:${PRC[k].c}"><b>Punto de reunión ${PRC[k].k}</b><span>${esc(PR[k].d)}</span></div><div class="bdy"><span>Si estás en uno de estos espacios, ven aquí. Tócalo para ver su ruta:</span><div style="display:flex;flex-wrap:wrap;gap:6px">${ls.map(q=>`<button type="button" class="rb" data-id="${q.id}" style="border-left:5px solid ${PRC[k].c}">${esc(q.name)}</button>`).join('')||'<span class="muted">Nadie en este escenario</span>'}</div></div>`;el.querySelectorAll('.rb').forEach(b=>b.onclick=()=>select(b.dataset.id));return}
-  if(r.type==='exterior'){el.innerHTML=`<div class="bdy"><b style="font:800 18px var(--d)">${esc(r.name)}</b><span>${r.kind==='pitch'?'Aquí están los puntos 1 y 2. Quien esté en la cancha se concentra en el centro, lejos de porterías, postes y bardas.':'Junto a esta área está el punto 3. Durante la emergencia no se mueven vehículos.'}</span></div>`;return}
+  if(r.type==='exterior'){el.innerHTML=`<div class="bdy"><b style="font:800 18px var(--d)">${esc(r.name)}</b><span>${r.kind==='pitch'?'Aquí están los puntos 1 y 2. Quien esté en la cancha se concentra en el centro, lejos de porterías, postes y bardas.':'Durante la emergencia no se mueven vehículos. El punto 3 está en la plaza cívica, frente a Dirección y Contraloría.'}</span></div>`;return}
   const x=R[r.id];
   if(!x){el.innerHTML=`<div class="hd" style="background:var(--red)"><b>${esc(r.name)}: sin salida</b><span>Con los pasillos bloqueados</span></div><div class="bdy">Repliegue dentro del espacio, lejos de ventanas, y esperar a la brigada de búsqueda y rescate.</div><button class="x" type="button" aria-label="Cerrar">✕</button>`;el.querySelector('.x').onclick=()=>select(null);return}
   const c=PRC[x.pr],cs=corrs(x),narrow=cs.filter(q=>CORR[q][1]<15);
@@ -684,7 +713,7 @@ function analysis(){
   const F=[['g','La cancha es la zona segura principal',`Es el único espacio abierto grande. Se divide en dos puntos (1 y 2) para que los grupos del norte y los talleres del sur no se crucen.`]];
   if(bn.length)F.push(['r','Pasos estrechos en las rutas',bn.map(c=>`${CORR[c][0]} (≈ ${m(CORR[c][1]).toFixed(1)} m)`).join(', ')+'. Mantenerlos libres y medirlos en sitio.']);
   F.push(['r','Techados y galera no son punto de reunión','Láminas y estructuras pueden caer. El punto de reunión va a cielo abierto, nunca bajo malla, domo o techumbre.']);
-  F.push(['y','Punto 3 por confirmar',agg.PR3?`Recibe ${agg.PR3.n} espacios (≈ ${agg.PR3.p} personas) para que no crucen toda la escuela. Solo sirve si es terreno abierto y amplio, lejos de la barda y sin vehículos en movimiento. Desactívalo en Simulacro para ver los tiempos sin él.`:'Desactivado: el lado poniente cruza la escuela hasta la cancha.']);
+  F.push(['y','Punto 3: confirmar espacio en la plaza cívica',agg.PR3?`Recibe ${agg.PR3.n} espacios (≈ ${agg.PR3.p} personas) para que no crucen toda la escuela. Está entre edificios: los grupos se forman al centro de la plaza, lejos de ventanas, bardas y techumbres. Medir la plaza y confirmar que caben todos. Desactívalo en Simulacro para ver los tiempos sin él.`:'Desactivado: esos salones caminan hasta la cancha.']);
   F.push(['y','Cortes de energía y gas','Laboratorios, talleres de Informática y Circuitos eléctricos y la cafetería: la brigada corta energía y gas.']);
   const col={g:['light-dark(#e3f3e8,#173326)','Bien'],r:['light-dark(#fde6e9,#3a1a20)','Atender'],y:['light-dark(#fff6cc,#3a3312)','Verificar']};
   SR.getElementById('finds').innerHTML=F.map(([c,t,d])=>`<div class="card"><span class="tg" style="background:${col[c][0]}">${col[c][1]}</span><h3>${esc(t)}</h3><p style="margin:0;font-size:15px">${esc(d)}</p></div>`).join('');
@@ -765,7 +794,7 @@ addEventListener('pointerup',()=>{if(drag){drag=null;stage.classList.remove('dra
 plan.addEventListener('click',e=>{if(walk)return;if(moved){moved=false;return}const el=e.target.closest('.room,[data-x]');if(!el){select(null);return}const id=el.dataset.id||el.dataset.x;select(st.sel===id?null:id)});
 plan.addEventListener('keydown',e=>{const el=e.target.closest('.room');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(el.dataset.id)}});
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(walk)stopWalk();else if(st.sel)select(null)}});
-addEventListener('resize',()=>{if(!walk)camera()});addEventListener('hashchange',readHash);
+addEventListener('resize',()=>{if(!walk)camera()});addEventListener('plano-vp',()=>{if(!walk)camera()});addEventListener('hashchange',readHash);
 const cm=SR.getElementById('cm'),gp=SR.getElementById('gp');cm.value=st.cm;gp.value=st.gp;
 cm.oninput=()=>{const v=+cm.value;if(v>=20&&v<=120){st.cm=v;update()}};
 gp.oninput=()=>{const v=+gp.value;if(v>=5&&v<=60){st.gp=v;update()}};
@@ -918,8 +947,11 @@ function paintAll(){ROOMS.forEach(r=>{paintBlock(roomEl[r.id],r);roomEl[r.id].se
 /* ---------- vista 2D/3D, escala y giro ---------- */
 let is3d=true,rx=54,rz=-28,scale=1;
 function fit(){
-  const W=stage.clientWidth||plan.parentElement.clientWidth;
-  scale=Math.min(1.45,(W-24)/774);
+  const W=stage.clientWidth||plan.parentElement.clientWidth,E=window.PLANO_EMBED;
+  let cap=1.45;
+  // incrustado: tan grande como permita el ancho, sin pasar del alto de la pantalla del visitante
+  if(E){const avail=Math.max(400,(E.h||820)-(E.fs?110:150));cap=Math.max(1.45,Math.min(3,(avail-28)/(404*(is3d?1.22:1))))}
+  scale=Math.min(cap,(W-24)/774);
   const k=is3d?scale*.9:scale;
   stage.style.height=Math.round(404*scale*(is3d?1.22:1)+28)+'px';
   plan.style.transform=is3d?`scale(${k}) rotateX(${rx}deg) rotateZ(${rz}deg)`:`scale(${k})`;
@@ -977,7 +1009,7 @@ function showTip(r,x,y){
    `<div class="more">Clic para ver la ficha</div>`;
   moveTip(x,y);tip.classList.add('show');
 }
-function moveTip(x,y){const r=tip.getBoundingClientRect();let L=x+16,T=y+16;if(L+r.width>innerWidth-8)L=x-r.width-12;if(T+r.height>innerHeight-8)T=y-r.height-12;tip.style.left=Math.max(8,L)+'px';tip.style.top=Math.max(8,T)+'px'}
+function moveTip(x,y){const r=tip.getBoundingClientRect(),E=window.PLANO_EMBED,lim=E&&!E.fs&&E.vis,vt=lim?E.top:0,vb=lim?E.top+E.vis:innerHeight;let L=x+16,T=y+16;if(L+r.width>innerWidth-8)L=x-r.width-12;if(T+r.height>vb-8)T=y-r.height-12;tip.style.left=Math.max(8,L)+'px';tip.style.top=Math.max(vt+8,T)+'px'}
 function hideTip(){tip.classList.remove('show');if(hovId&&roomEl[hovId])roomEl[hovId].classList.remove('hov');hovId=null}
 plan.addEventListener('pointerover',e=>{if(e.pointerType==='touch'||drag&&moved)return;const el=e.target.closest('.room');if(!el)return;if(hovId!==el.dataset.id){hideTip();hovId=el.dataset.id;el.classList.add('hov');showTip(byId[hovId],e.clientX,e.clientY)}});
 plan.addEventListener('pointermove',e=>{if(hovId)moveTip(e.clientX,e.clientY)});
@@ -1006,9 +1038,12 @@ q.addEventListener('keydown',e=>{if(e.key==='Enter'){const hit=ROOMS.filter(matc
 /* ---------- ficha ampliada ---------- */
 const overlay=document.getElementById('overlay'),card=document.getElementById('card');
 let openId=null,editing=false,lastFocus=null;
-function openCard(id){lastFocus=document.activeElement;openId=id;editing=false;hideTip();renderCard();overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');setTimeout(()=>document.getElementById('close').focus(),50)}
+function openCard(id){placeOverlay();lastFocus=document.activeElement;openId=id;editing=false;hideTip();renderCard();overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');setTimeout(()=>document.getElementById('close').focus(),50)}
 function closeCard(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');openId=null;editing=false;if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 document.getElementById('close').onclick=closeCard;
+// incrustado: la ficha se centra en la parte del plano que el visitante está viendo
+function placeOverlay(){const E=window.PLANO_EMBED;if(!E||E.fs||!E.vis){overlay.style.top=overlay.style.height=overlay.style.bottom='';return}overlay.style.top=E.top+'px';overlay.style.height=E.vis+'px';overlay.style.bottom='auto'}
+window.addEventListener('plano-vp',()=>{fit();placeOverlay()});
 overlay.addEventListener('click',e=>{if(e.target===overlay)closeCard()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId)closeCard()});
 
@@ -1035,7 +1070,7 @@ function renderCard(){
       ${(()=>{const sx=window.sismoInfo?window.sismoInfo(r.id):null;return sx?`<h3>En caso de sismo</h3><button type="button" class="sismo-go" id="goS" style="--pc:${sx.c}"><b>${esc(sx.k)}</b><span>Ir al punto de reunión ${esc(sx.k)}<small>${esc(sx.d)} · ≈ ${esc(sx.m)} m, ${esc(sx.t)}</small></span></button>`:''})()}
       <div class="row"><span class="status" id="st"></span>${canEdit!==false?'<button class="btn primary" type="button" id="edit">Editar</button>':''}</div>`;
     const b=d.querySelector('#edit');if(b)b.onclick=()=>{editing=true;renderCard()};
-    const gs=d.querySelector('#goS');if(gs)gs.onclick=()=>{const id=r.id;closeCard();showTab('sismo');if(window.sismoGo)window.sismoGo(id);window.scrollTo(0,0)};
+    const gs=d.querySelector('#goS');if(gs)gs.onclick=()=>{const id=r.id;closeCard();showTab('sismo');if(window.sismoGo)window.sismoGo(id);if(window.planoArriba)window.planoArriba();else window.scrollTo(0,0)};
   }else{
     const ms=i.maestros.length?i.maestros:[{nombre:'',materia:'',turno:''}];
     d.innerHTML=`<h2 id="dTitle" style="font-size:26px">Editar ${esc(r.base)}${r.nave?' · '+esc(r.nave):''}</h2>

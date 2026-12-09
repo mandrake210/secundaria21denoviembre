@@ -344,9 +344,19 @@
   .momento-media img.icon-img{width:64px;height:64px;object-fit:contain;}
 
   /* ============ plano de la escuela ============ */
-  .plano-escuela{background:var(--sky-pale);}
+  .plano-escuela{background:var(--sky-pale);padding-bottom:56px;}
+  .plano-escuela .section-head{margin-bottom:22px;}
+  .plano-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:18px;}
+  .plano-bar .plano-tip{font-size:.9rem;color:var(--ink-soft);}
+  .plano-bar .plano-btns{display:flex;flex-wrap:wrap;gap:10px;}
+  .plano-bar .btn{padding:11px 18px;font-size:.9rem;}
+  .plano-bar .btn svg{width:17px;height:17px;}
+  .btn-line{border-color:var(--navy);color:var(--navy);background:var(--white);}
+  .btn-line:hover{background:var(--navy);color:var(--white);transform:translateY(-2px);}
+  /* el plano sale del contenedor de 1180px y usa todo el ancho de la pantalla */
+  .plano-full{width:calc(100% - 16px);max-width:1920px;margin:0 auto;}
   .plano-frame-wrap{border-radius:var(--radius);overflow:hidden;border:1px solid #E1E9F4;box-shadow:0 10px 30px rgba(11,45,87,.08);background:#fff;}
-  .plano-frame-wrap iframe{display:block;width:100%;height:900px;border:0;overflow:hidden;transition:height .2s ease;}
+  .plano-frame-wrap iframe{display:block;width:100%;height:900px;border:0;transition:height .2s ease;}
   .momento-media video{width:100%;height:100%;object-fit:cover;display:block;}
   .momento-media.photo-pair{gap:2px;padding:0;}
   .momento-media.photo-pair img{width:50%;height:100%;object-fit:cover;flex:none;}
@@ -494,7 +504,6 @@
     .mvp-grid,.docs-grid,.footer-grid{grid-template-columns:1fr;}
     form.contact-form .row2{grid-template-columns:1fr;}
     .testimonios{padding:32px 22px;}
-    .plano-frame-wrap iframe{height:760px;}
   }
 </style>
 </head>
@@ -1001,10 +1010,25 @@
         Ubícate dentro del plantel
       </div>
       <h2>Plano de la escuela</h2>
-      <p>Explora el plano interactivo en 3D: gira la vista y toca cualquier espacio para ver quién está a cargo. Desde el plano puedes abrir la versión completa para buscar, filtrar o descargar la imagen.</p>
+      <p>Explora el plano interactivo en 3D: gira la vista y toca cualquier espacio para ver quién está a cargo. En la pestaña «¿A dónde me dirijo en caso de sismo?» encuentras la ruta de evacuación de cada salón.</p>
     </div>
+    <div class="plano-bar">
+      <span class="plano-tip">Para verlo todavía más grande, ábrelo en pantalla completa.</span>
+      <div class="plano-btns">
+        <button class="btn btn-navy" type="button" id="planoFull">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+          Ver en pantalla completa
+        </button>
+        <a class="btn btn-line" href="plano-escolar.html" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3h7v7M21 3l-9 9M19 14v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h6"/></svg>
+          Abrir en otra pestaña
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="plano-full">
     <div class="plano-frame-wrap">
-      <iframe id="planoFrame" src="plano-escolar.html?embed=1" title="Plano interactivo 3D de la Escuela Secundaria General 21 de Noviembre" loading="lazy" scrolling="no"></iframe>
+      <iframe id="planoFrame" src="plano-escolar.html?embed=1" title="Plano interactivo 3D de la Escuela Secundaria General 21 de Noviembre" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
     </div>
   </div>
 </section>
@@ -1886,14 +1910,54 @@
 })();
 </script>
 
-<!-- ================= AJUSTE DE ALTURA DEL PLANO (iframe) ================= -->
+<!-- ================= PLANO (iframe): altura automática, tamaño de pantalla y pantalla completa ================= -->
 <script>
 (function () {
   "use strict";
+  var ifr = document.getElementById("planoFrame");
+  if (!ifr) return;
+  var header = document.getElementById("siteHeader");
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+
+  // Le dice al plano qué tan alta es la pantalla y qué parte del plano se está viendo
+  function sendVP() {
+    if (!ifr.contentWindow) return;
+    var r = ifr.getBoundingClientRect(), vh = window.innerHeight;
+    var hb = header ? header.getBoundingClientRect().bottom : 0;
+    var top = Math.max(r.top, hb), bot = Math.min(r.bottom, vh);
+    ifr.contentWindow.postMessage({
+      type: "plano-vp", h: vh,
+      top: Math.max(0, top - r.top), vis: Math.max(0, bot - top),
+      fs: fsEl() === ifr
+    }, "*");
+  }
+  var pend = false;
+  function queue() { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; sendVP(); }); }
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  document.addEventListener("fullscreenchange", queue);
+  document.addEventListener("webkitfullscreenchange", queue);
+  ifr.addEventListener("load", sendVP);
+
+  // El plano avisa su altura real (así nada queda cortado, ni la pestaña de sismo)
   window.addEventListener("message", function (e) {
-    if (!e.data || e.data.type !== "plano-altura" || !e.data.height) return;
-    var ifr = document.getElementById("planoFrame");
-    if (ifr) ifr.style.height = Math.max(320, e.data.height) + "px";
+    if (e.source !== ifr.contentWindow || !e.data) return;
+    if (e.data.type === "plano-altura" && e.data.height) {
+      ifr.style.height = Math.max(320, e.data.height) + "px";
+      queue();
+    } else if (e.data.type === "plano-arriba" && !fsEl()) {
+      var y = ifr.getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0) - 8;
+      window.scrollTo({ top: y, behavior: "smooth" });
+    }
+  });
+
+  // Pantalla completa (en iPhone, que no la permite para el plano, se abre en otra pestaña)
+  var full = document.getElementById("planoFull");
+  if (full) full.addEventListener("click", function () {
+    var abrir = function () { window.open("plano-escolar.html", "_blank", "noopener"); };
+    var req = ifr.requestFullscreen || ifr.webkitRequestFullscreen;
+    if (!req) { abrir(); return; }
+    try { var p = req.call(ifr); if (p && p.catch) p.catch(abrir); } catch (err) { abrir(); }
   });
 })();
 </script>
