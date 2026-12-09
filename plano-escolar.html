@@ -1,8 +1,9 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Plano Escolar 3D</title>
+<meta name="claude:search" content="Maqueta 3D interactiva de una escuela secundaria con salones como casitas de techo de dos aguas, talleres, techados, cancha y estacionamiento; al pasar el cursor muestra quién atiende cada espacio y al hacer clic abre su ficha editable. Tiene vista 2D, plano ilustrado descargable y una pestaña de plan de evacuación por sismo con puntos de reunión 1, 2 y 3, rutas animadas y recorrido a pie. Se parece a una maqueta escolar y a un plano de protección civil.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Archivo+Narrow:wght@500;600;700&family=Public+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Archivo+Narrow:wght@500;600;700&family=Public+Sans:wght@400;600;700&display=swap">
 <style>
 /* Layout: maqueta de la escuela sobre una mesa de trabajo; barra de búsqueda y filtros arriba, ficha ampliada en una capa al hacer clic */
 :root{
@@ -112,9 +113,17 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,4vw,38px);lin
 .imgbar .btn{display:inline-flex;align-items:center;gap:8px}
 .imgscroll{overflow:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
 .imgscroll img{display:block;width:100%;height:auto;max-width:100%}
+.apptabs{display:flex;flex-wrap:wrap;gap:4px;max-width:1240px;margin:0 auto 18px;border-bottom:2px solid var(--line)}
+.apptab{display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--muted);font:700 15px var(--body);padding:10px 14px;min-height:44px;cursor:pointer;border-radius:8px 8px 0 0;margin-bottom:-2px;border-bottom:3px solid transparent;text-align:left}
+.apptab:hover{color:var(--ink)}
+.apptab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.apptab.sis[aria-selected="true"]{color:#00843d;border-bottom-color:#00843d}
+.apptab .ic{width:24px;height:24px;border-radius:5px;background:#00843d;display:grid;place-items:center;flex:none}
+.sismo-go{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);border-left:6px solid var(--pc);background:var(--paper);color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer;font:600 15px var(--body)}
+.sismo-go:hover{border-color:var(--pc)}
+.sismo-go b{width:34px;height:34px;border-radius:50%;background:var(--pc);color:#fff;display:grid;place-items:center;font:800 18px var(--display);flex:none}
+.sismo-go small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
 .notice{font-size:13px;color:var(--muted);background:var(--paper);border:1px dashed var(--line);border-radius:8px;padding:8px 12px}
-body.is-embed{padding-block:14px 20px}
-body.is-embed .wrap{gap:10px}
 
 /* tooltip */
 .tip{position:fixed;z-index:50;pointer-events:none;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:180px;max-width:260px;box-shadow:0 12px 30px rgba(0,0,0,.18);opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
@@ -171,6 +180,11 @@ form textarea{min-height:64px;resize:vertical}
 @media (prefers-reduced-motion:reduce){.plan,.room,.card{transition:none}.model{animation:none}}
 </style>
 
+<nav class="apptabs" role="tablist" aria-label="Secciones">
+  <button class="apptab" role="tab" id="tab-plano" aria-selected="true" aria-controls="view-plano">Plano de la escuela</button>
+  <button class="apptab sis" role="tab" id="tab-sismo" aria-selected="false" aria-controls="sismo-host"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 20 20"><g fill="#fff"><circle cx="10" cy="10" r="2.4"/><path d="M10 1l3 4h-6zM10 19l-3-4h6zM1 10l4-3v6zM19 10l-4 3v-6z"/></g></svg></span>¿A dónde me dirijo en caso de sismo?</button>
+</nav>
+<div id="view-plano">
 <div class="wrap">
   <header>
     <div>
@@ -198,7 +212,7 @@ form textarea{min-height:64px;resize:vertical}
     <div class="stage is3d" id="stage">
       <div class="plan" id="plan">
         <div class="ground"></div>
-        <div class="field"><span>Powered by el profe chan</span></div>
+        <div class="field"><span>Explanada</span></div>
       </div>
     </div>
     <div class="rot">
@@ -215,10 +229,559 @@ form textarea{min-height:64px;resize:vertical}
       <div><h2>Plano ilustrado</h2><p class="sub" style="margin:2px 0 0">Imagen PNG de 1755 × 896 px, lista para imprimir o compartir.</p></div>
       <button class="btn primary" type="button" id="dl"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.8L8 10.3l3.5-3.5M2.5 13.5h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Descargar imagen</button>
     </div>
-    <div class="imgscroll"><img id="planoImg" src="img/plano-escolar.png" alt="Plano ilustrado de la escuela con salones, talleres, techados, cancha de fútbol y estacionamiento" width="1755" height="896"></div>
+    <div class="imgscroll"><img id="planoImg" src="plano-escolar.png" alt="Plano ilustrado de la escuela con salones, talleres, techados, cancha de fútbol y estacionamiento" width="1755" height="896"></div>
     <p class="status" id="dlState" aria-live="polite"></p>
   </section>
 </div>
+
+</div>
+
+<div id="sismo-host" hidden></div>
+<template id="sismo-tpl"><style>:host{display:block;margin-inline:-16px}
+[hidden]{display:none!important}
+
+/* VOICE: directo, para alumnos y maestros con prisa: "si estás aquí, ve allá".
+   IDEA: una maqueta de la escuela sobre la mesa de protección civil, con los techos pintados del color de su punto de reunión.
+   PICTURE: el plano 3D ocupa casi toda la pantalla; flechas que avanzan hacia letreros verdes de punto de reunión.
+   COLOUR/TYPE: 1 azul, 2 naranja, 3 morado sobre suelo claro; verde NOM-003 para letreros; Archivo + Public Sans.
+   LAYOUT: barra con pestañas de área, mapa grande, lista "¿quién va a cada punto?", y el resto plegado abajo. */
+:host{color-scheme:light dark;--bg:light-dark(#eef2ee,#0e1311);--paper:light-dark(#fff,#18201c);--ink:light-dark(#121a16,#e8efea);--muted:light-dark(#56635b,#9fb0a6);--line:light-dark(#d2dbd4,#2c3832);
+--ground:light-dark(#f6f8f5,#1b2420);--field:light-dark(#d9ecd9,#1d3324);--nom:#00843d;--red:light-dark(#c8102e,#ff5a6e);--yel:#ffcc00;
+--p1:#1f6fe0;--p1l:#cfe2ff;--p2:#ec6f00;--p2l:#ffdfbd;--p3:#8a3fc8;--p3l:#ead8fb;
+--d:"Archivo",Arial,sans-serif;--n:"Archivo Narrow","Arial Narrow",sans-serif;--b:"Public Sans",system-ui,sans-serif}
+:host([data-theme=light]){color-scheme:light}:host([data-theme=dark]){color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+.sz{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--b);overflow-x:clip}
+h1,h2,h3{font-family:var(--d);line-height:1.08;text-wrap:balance;margin:0}
+.in{max-width:1320px;margin:0 auto;padding:0 max(3vw,12px)}
+button,select,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--p1);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+.bar{background:var(--nom);color:#fff;padding:14px 0 0}
+.bar .in{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:flex-end;justify-content:space-between}
+.bar h1{font-size:clamp(26px,3.6vw,40px);font-weight:800}.bar p{margin:2px 0 12px;opacity:.92;font-size:15px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{border:0;border-radius:10px 10px 0 0;padding:10px 16px;min-height:46px;background:rgba(255,255,255,.16);color:#fff;font:700 15px var(--b);cursor:pointer;display:flex;align-items:center;gap:8px}
+.tab i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 13px var(--d);color:#fff;font-style:normal;box-shadow:0 0 0 2px #fff}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+
+
+.board{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:0 0 14px 14px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+.mapc{position:relative;min-width:0;border-right:1px solid var(--line)}
+@media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}.mapc{border-right:0}}
+.stage{height:clamp(440px,68vh,680px);perspective:1500px;perspective-origin:50% 35%;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage.drag{cursor:grabbing}.stage.drag .plan{transition:none}
+.plan{position:relative;width:774px;height:404px;flex:none;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.ground{position:absolute;inset:-14px;background:var(--ground);border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+.field{position:absolute;left:485px;top:0;width:289px;height:404px;background:var(--field);border-radius:0 6px 6px 0}
+.pk{position:absolute;background:light-dark(#9aa1a8,#3b4249);border-radius:2px}
+.pk::after{content:"";position:absolute;inset:4px 4px 4px 55%;background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(255,255,255,.8) 9px 10px)}
+.pitch{position:absolute;background:repeating-linear-gradient(90deg,#3aa55a 0 28px,#349b52 28px 56px);border-radius:2px}
+.pitch svg{position:absolute;inset:0;width:100%;height:100%}
+svg.rt{position:absolute;left:0;top:0;width:774px;height:404px;overflow:visible;pointer-events:none;transform:translateZ(.6px)}
+.room{position:absolute;transform-style:preserve-3d;cursor:pointer;transition:opacity .4s}
+.room .p{position:absolute;backface-visibility:visible}
+.room .tp{background:var(--pl);box-shadow:inset 0 0 0 .8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px}
+.room .ws{background:color-mix(in srgb,var(--pc) 45%,var(--pl))}.room .wn{background:color-mix(in srgb,var(--pc) 30%,var(--pl))}
+.room .we{background:color-mix(in srgb,var(--pc) 60%,var(--pl))}.room .ww{background:color-mix(in srgb,var(--pc) 38%,var(--pl))}
+.room .win{position:absolute;top:28%;height:34%;background:rgba(255,255,255,.75);border:.6px solid rgba(0,0,0,.3)}
+.room .nm{font:700 8px/1 var(--n);color:#14201a;text-align:center;padding:0 1px;pointer-events:none}
+.room .bd{width:11px;height:11px;border-radius:50%;background:var(--pc);color:#fff;font:800 7.5px/11px var(--d);text-align:center;pointer-events:none}
+.room.roof .tp{background:repeating-linear-gradient(45deg,var(--pl) 0 4px,color-mix(in srgb,var(--red) 35%,var(--pl)) 4px 6px);opacity:.92}
+.room .post{position:absolute;width:2px;background:#8b939c}
+.room:hover .tp,.room.sel .tp{box-shadow:inset 0 0 0 2px var(--ink)}
+.room.dim{opacity:.18}.room.dim .nm,.room.dim .bd{visibility:hidden}
+.tree{position:absolute;transform-style:preserve-3d;pointer-events:none}
+.tree i{position:absolute;inset:0;border-radius:50%;background:#6e9a5e;transform:translateZ(14px)}.tree i+i{inset:20%;background:#557f49;transform:translateZ(20px)}
+.sign{position:absolute;width:0;height:0;transform-style:preserve-3d;pointer-events:none}
+.bb{position:absolute;bottom:0;transform-origin:50% 100%;transform:rotateZ(var(--face)) rotateX(var(--stand));display:flex;flex-direction:column;align-items:center;transition:opacity .4s}
+.bb .board2{background:var(--nom);color:#fff;border:1.5px solid #fff;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;gap:4px;padding:3px 5px;white-space:nowrap}
+.bb .pole{width:2px;background:#6f7780}
+.bb .num{border-radius:50%;color:#fff;font:800 13px/1 var(--d);width:20px;height:20px;display:grid;place-items:center;box-shadow:0 0 0 1.5px #fff}
+.bb small{font:700 6.5px/1.05 var(--n);letter-spacing:.02em;text-transform:uppercase}
+.ring{position:absolute;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.ring.r1{width:46px;height:46px;opacity:.9}
+.ring.r2{width:46px;height:46px;border:3px solid;background:none;animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{from{transform:translate(-50%,-50%) scale(.6);opacity:.9}to{transform:translate(-50%,-50%) scale(2.1);opacity:0}}
+.hidden{opacity:0!important}
+.ctrls{position:absolute;right:10px;top:66px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.ctrls button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);cursor:pointer;display:grid;place-items:center;font:800 14px var(--d);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.lg{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 5px;cursor:pointer;font:600 14px var(--b);box-shadow:0 2px 8px rgba(0,0,0,.1);text-align:left}
+.lg i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 14px var(--d);font-style:normal;flex:none}
+.lg span{color:var(--muted);font-weight:400}
+.info{position:relative;background:var(--paper);overflow:auto;max-height:calc(clamp(440px,68vh,680px) + 100px)}
+.info .hd{padding:16px 50px 14px 18px;color:#fff}.info .hd b{display:block;font:800 26px/1.1 var(--d)}.info .hd span{font-size:14px;opacity:.95}
+.info .bdy{padding:14px 18px 18px;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.nums{display:flex;gap:8px}.nums div{flex:1;background:var(--bg);border-radius:8px;padding:6px 10px}.nums b{display:block;font:800 20px/1.1 var(--d);white-space:nowrap}.nums span{font-size:12.5px;color:var(--muted)}
+.warn{background:light-dark(#fff6cc,#3a3312);border-left:4px solid var(--yel);padding:6px 10px;border-radius:6px}
+.x{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.25);color:#fff;cursor:pointer;font-size:16px}
+.hint{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:8px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.stage.walking{perspective:560px;perspective-origin:50% 18%;cursor:default}.stage.walking .plan{transition:none}
+.hud{position:absolute;left:50%;top:62px;transform:translateX(-50%);z-index:6;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:8px 10px 8px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 80px)}
+.hud b{font:800 16px var(--d)}.hud .bar2{width:120px;height:8px;border-radius:4px;background:var(--bg);overflow:hidden}.hud .bar2 i{display:block;height:100%;width:0}
+.hud button,.walkbtn{border:0;border-radius:8px;padding:8px 14px;min-height:40px;font:700 14px var(--b);cursor:pointer;background:var(--bg);color:var(--ink)}
+.walkbtn{background:var(--ink);color:var(--paper);display:flex;align-items:center;gap:8px;justify-content:center}
+.pad{position:absolute;right:12px;bottom:56px;z-index:6;display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px}
+.pad button{border:1px solid var(--line);border-radius:12px;background:var(--paper);font:800 20px var(--d);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);touch-action:none;user-select:none;-webkit-user-select:none}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.walker{position:absolute;width:0;height:0;transform-style:preserve-3d;pointer-events:none;z-index:3}
+.stage.walking~.ctrls{display:none}.pad[hidden],.hud[hidden]{display:none}
+@media(min-width:601px){.hud{flex-wrap:nowrap;white-space:nowrap}}
+@media(max-width:900px){.info{max-height:none;border-top:1px solid var(--line)}}@media(max-width:600px){.legend{flex-wrap:nowrap;overflow-x:auto}.legend .lg{flex:none;font-size:13px}.legend .lg span{display:none}.stage{height:420px}.ctrls{top:60px}}
+
+
+.who{padding-top:28px;padding-bottom:8px}.who h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:12px}
+.col{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.col .h{padding:12px 16px;color:#fff;display:flex;align-items:center;gap:12px}
+.col .h i{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font:800 22px var(--d);font-style:normal;flex:none}
+.col .h b{font:800 20px/1.1 var(--d);display:block}.col .h span{font-size:14px;opacity:.95}
+.col .ls{padding:12px;display:flex;flex-wrap:wrap;gap:6px}
+.rb{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 11px;min-height:40px;cursor:pointer;font:600 14px var(--b)}
+.rb:hover{border-color:var(--ink)}
+.col .ft{padding:0 16px 12px;font-size:13px;color:var(--muted)}
+
+
+.more{padding-top:12px;padding-bottom:36px;display:flex;flex-direction:column;gap:10px}
+details.d{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:0 18px}
+details.d>summary{cursor:pointer;font:800 20px var(--d);padding:16px 0;list-style-position:outside}
+details.d[open]>summary{border-bottom:1px solid var(--line);margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px;padding-bottom:18px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px}.card h3{font-size:18px;margin-bottom:6px}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:15px}
+.tg{display:inline-block;font:700 12px var(--b);padding:2px 9px;border-radius:999px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 13px;min-height:40px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.chip.pr[aria-pressed=true]{background:var(--nom);border-color:var(--nom)}
+.set{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin:12px 0 18px}
+.set label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted);font-weight:600}
+.set input{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:96px;min-height:44px}
+.btn{border:1px solid var(--line);background:var(--paper);font-weight:700;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}th{color:var(--muted);font-size:13px}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:14px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}.stack td:empty{display:none}}
+footer{padding:16px 0 28px;color:var(--muted);font-size:14px}
+</style><div class="sz">
+<header class="bar"><div class="in">
+  <div><h1>¿A dónde me dirijo en caso de sismo?</h1><p>Plan de evacuación · Escuela Secundaria General 21 de Noviembre</p></div>
+  <nav class="tabs" role="tablist" aria-label="Mapas">
+    <button class="tab" role="tab" data-v="all">Mapa general</button>
+    <button class="tab" role="tab" data-v="PR1"><i style="background:var(--p1)">1</i>Punto 1</button>
+    <button class="tab" role="tab" data-v="PR2"><i style="background:var(--p2)">2</i>Punto 2</button>
+    <button class="tab" role="tab" data-v="PR3"><i style="background:var(--p3)">3</i>Punto 3</button>
+  </nav>
+</div></header>
+
+
+<main class="in">
+  <section class="board" aria-label="Mapa 3D de evacuación">
+    <div class="mapc">
+    <div class="legend" id="legend"></div>
+    <div class="stage" id="stage"><div class="plan" id="plan"></div></div>
+    <div class="hud" id="hud" hidden></div>
+    <div class="pad" id="pad" hidden><button type="button" class="u" data-k="f" aria-label="Avanzar">↑</button><button type="button" class="l" data-k="l" aria-label="Girar a la izquierda">←</button><button type="button" class="d" data-k="b" aria-label="Retroceder">↓</button><button type="button" class="r" data-k="r" aria-label="Girar a la derecha">→</button></div>
+    <div class="ctrls">
+      <button type="button" id="b3d" aria-label="Cambiar entre 3D y vista desde arriba">2D</button>
+      <button type="button" id="bl" aria-label="Girar a la izquierda">⟲</button>
+      <button type="button" id="br" aria-label="Girar a la derecha">⟳</button>
+      <button type="button" id="zi" aria-label="Acercar">+</button>
+      <button type="button" id="zo" aria-label="Alejar">−</button>
+    </div>
+    <div class="hint"><span id="hintL">Toca un salón para ver su ruta. Arrastra con el mouse o usa ⟲ ⟳ para girar.</span><span id="scnTxt"></span></div>
+    </div>
+    <div class="info" id="info" aria-live="polite"></div>
+  </section>
+</main>
+
+
+<section class="in who">
+  <h2>¿Qué salones van a cada punto?</h2>
+  <div class="cols" id="cols"></div>
+</section>
+
+
+<section class="in more">
+  <details class="d" open>
+    <summary>Qué hacer durante un sismo</summary>
+    <div class="grid3">
+      <div class="card"><span class="tg" style="background:light-dark(#fff6cc,#3a3312)">Si suena la alerta sísmica</span><h3>Salir por tu ruta</h3><ul>
+        <li>Deja todo, ponte de pie y mete la silla.</li><li>Sal en fila por la ruta del color de tu salón.</li><li>No corro, no grito, no empujo.</li><li>El maestro sale al último con la lista del grupo.</li></ul></div>
+      <div class="card"><span class="tg" style="background:light-dark(#fde6e9,#3a1a20)">Si ya se siente o no da tiempo</span><h3>Repliegue en el salón</h3><ul>
+        <li>Aléjate de ventanas y estantes.</li><li>Agáchate, cúbrete cabeza y nuca, sujétate.</li><li>Cuando pare el movimiento y la brigada dé la orden, sal por tu ruta.</li><li>Afuera, lejos de bardas, árboles, postes, cables y techumbres.</li></ul></div>
+      <div class="card"><span class="tg" style="background:light-dark(#e3f3e8,#173326)">En el punto de reunión</span><h3>Quedarse y esperar</h3><ul>
+        <li>Fórmate con tu grupo; el maestro pasa lista y reporta a la brigada.</li><li>Nadie regresa a los edificios hasta la revisión de daños.</li><li>Prepárate para réplicas; no hagas caso de rumores.</li><li>Solo se entrega a alumnos a padres o tutores registrados.</li></ul></div>
+    </div>
+  </details>
+
+  <details class="d">
+    <summary>Simulacro: bloquear pasillos y ajustar datos</summary>
+    <p class="muted" style="margin:0 0 10px">Marca un pasillo como bloqueado (escombro, cable caído, puerta trabada) y el mapa recalcula las rutas. Los puntos en verde están activos.</p>
+    <div class="chips" id="prs"></div>
+    <div class="chips" id="blk" style="margin-top:8px"></div>
+    <div class="set">
+      <label>Largo real de la cancha (m)<input id="cm" type="number" min="20" max="120" step="1" inputmode="numeric"></label>
+      <label>Alumnos por grupo<input id="gp" type="number" min="5" max="60" step="1" inputmode="numeric"></label>
+      <button class="btn" type="button" id="copy">Copiar rutas por salón</button><span class="muted" id="copyMsg" aria-live="polite"></span>
+    </div>
+    <p class="muted" style="margin:0 0 18px">La escala sale del largo de la cancha. Tiempo = 30 s para salir del salón + caminata ordenada a 1 m/s. La salida de cada edificio es la del camino más corto en el plano; corrígela con la puerta real.</p>
+  </details>
+
+  <details class="d">
+    <summary>Análisis del plano y puntos de reunión</summary>
+    <table class="stack" id="prTable"><thead><tr><th>Punto</th><th>Dónde</th><th>Espacios</th><th>Personas aprox.</th><th>Recorrido más largo</th><th>Tiempo más largo</th></tr></thead><tbody></tbody></table>
+    <div class="grid3" id="finds" style="margin-top:14px"></div>
+  </details>
+
+  <details class="d">
+    <summary>Brigadas, señales y teléfonos</summary>
+    <div class="grid3">
+      <div class="card"><h3>Brigadas</h3><ul>
+        <li><b>Evacuación y repliegue:</b> guía cada ruta y revisa salones y baños. ________</li>
+        <li><b>Primeros auxilios:</b> se instala en el punto de reunión con el botiquín. ________</li>
+        <li><b>Incendios:</b> corta energía y gas (cafetería, laboratorios, talleres). ________</li>
+        <li><b>Búsqueda y rescate:</b> busca a quien falte, sin entrar a zonas dañadas. ________</li>
+        <li><b>Comunicación:</b> llama al 911 y avisa a familias. ________</li></ul></div>
+      <div class="card"><h3>Señales que hacen falta</h3><ul id="signs"></ul><p class="muted" style="margin:8px 0 0">NOM-003-SEGOB-2011: fondo verde, símbolo blanco, cuadrado o rectángulo.</p></div>
+      <div class="card"><h3>Teléfonos</h3><ul><li>Emergencias: <b>911</b></li><li>Protección Civil municipal: ________</li><li>CEPCO (estatal): ________</li><li>Supervisión escolar: ________</li></ul></div>
+    </div>
+  </details>
+
+  <details class="d">
+    <summary>Normativa que aplica</summary>
+    <div class="grid3">
+      <div class="card"><h3>Federal</h3><ul>
+        <li><a href="https://www1.cenapred.unam.mx/DIR_SERVICIOS_TECNICOS/SJ/LGPC.pdf">Ley General de Protección Civil</a>: Unidad Interna y Programa Interno de cada inmueble.</li>
+        <li><a href="https://platiica.economia.gob.mx/wp-content/uploads/sites/2/PDF_Normas_Publicas/003segob2011.pdf">NOM-003-SEGOB-2011</a>: señales de ruta de evacuación, zona de menor riesgo y punto de reunión (proyecto de actualización 2026 en consulta).</li>
+        <li>SASMEX: la alerta sísmica cubre Oaxaca de Juárez.</li></ul></div>
+      <div class="card"><h3>Oaxaca</h3><ul>
+        <li><a href="https://congresooaxaca.gob.mx/docs66.congresooaxaca.gob.mx/legislacion_estatal/Ley_de_Proteccion_Civil_y_Gestion_Integral_de_Riesgos_de_Desastres_pare_el_Edo_de_Oaxaca_(Ref_dto_1497_aprob_LXVI_Legis_31_marzo_2026_PO_21_12a_secc_23_mayo_2026).pdf">Ley de Protección Civil y Gestión Integral de Riesgos</a>: Comité Escolar y Plan Escolar de Gestión de Riesgos.</li>
+        <li>La Coordinación Estatal autoriza y supervisa los Programas Internos y de Seguridad y Emergencia Escolar.</li>
+        <li><a href="https://www.oaxaca.gob.mx/proteccioncivil/wp-content/uploads/sites/26/2024/10/GUIAPROGRAMAINTERNO2024.pdf">Guía del Programa Interno (CEPCO)</a>.</li></ul></div>
+      <div class="card"><h3>Antes de hacerlo oficial</h3><ul>
+        <li>Recorrer cada ruta y anotar las puertas reales.</li><li>Medir los pasos marcados en amarillo.</li><li>Confirmar que la zona poniente (Punto 3) es terreno abierto y amplio.</li><li>Ruta y acompañante para alumnos con discapacidad.</li><li>Validar con Protección Civil municipal o CEPCO.</li></ul></div>
+    </div>
+  </details>
+</section>
+<footer class="in" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><span>Propuesta basada en el plano escolar; no sustituye la revisión de Protección Civil.</span><span>Powered by el profe chan</span></footer>
+</div></template>
+<script>
+(function(){
+const host=document.getElementById('sismo-host');
+const SR=host.attachShadow({mode:'open'});
+SR.appendChild(document.getElementById('sismo-tpl').content.cloneNode(true));
+const syncTheme=()=>{const t=document.documentElement.getAttribute('data-theme');if(t)host.setAttribute('data-theme',t);else host.removeAttribute('data-theme')};
+syncTheme();new MutationObserver(syncTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+{
+/*GEO-START*/
+const RAW=[
+ ['estacionamiento','Estacionamiento',15,17,46,150,'','exterior','flat'],
+ ['aula-medios','Aula de medios',67,12,52,68,'Nave 2','lab'],['laboratorio-1','Laboratorio',67,82,52,70,'Nave 2','lab'],
+ ['a6','A6',126,12,46,30,'Nave 5','aula'],['a5','A5',126,42,46,30,'Nave 5','aula'],['a4','A4',126,82,46,34,'Nave 4','aula'],['a3','A3',126,116,46,36,'Nave 4','aula'],
+ ['a10','A10',230,76,42,25,'Nave 7','aula'],['a9','A9',230,101,42,25,'Nave 7','aula'],['a8','A8',230,126,42,26,'Nave 7','aula'],
+ ['a12','A12',230,12,40,28,'Nave 8','aula'],['a11','A11',230,40,40,28,'Nave 8','aula'],['a15','A15',280,12,52,26,'Nave 10','aula'],['bano-n10','Baño',280,38,52,24,'Nave 10','serv'],
+ ['bodega-n10','Bodega',336,12,28,50,'','serv'],['a14','A14',312,92,40,26,'Nave 9','aula'],['a13','A13',312,118,40,27,'Nave 9','aula'],
+ ['a19','A19',384,12,26,32,'Nave 13','aula'],['a18','A18',384,44,26,32,'Nave 13','aula'],['a17','A17',384,76,26,32,'Nave 13','aula'],['a16','A16',384,108,26,36,'Nave 13','aula'],
+ ['a20','A20',436,48,40,26,'Nave 14','aula'],['a21','A21',436,74,40,26,'Nave 14','aula'],['a22','A22',436,100,40,25,'Nave 14','aula'],
+ ['taller-n12','Taller de Informática',394,158,42,59,'Nave 12','taller'],['taller-n11','Taller de Ofimática',338,267,48,66,'Nave 11','taller'],
+ ['techado-1','Techado 1',440,134,43,120,'','techado','roof'],['techado-2','Techado 2',441,256,146,72,'','techado','roof'],
+ ['cancha','Cancha de fútbol',491,39,279,203,'','exterior','pitch'],
+ ['galera','Galera',83,180,30,84,'','techado','roof'],['prefectura','Prefectura',42,279,32,53,'','admin'],['admin-t2','Admin. T2',128,180,74,17,'Nave 3','admin'],['direccion','Dirección',128,197,74,17,'Nave 3','admin'],['admin-t1','Admin. T1',128,230,74,18,'Nave 3','admin'],
+ ['servicio-medico','Servicio médico',140,269,20,30,'','serv'],['bodega-z1','Bodega',161,269,20,30,'','serv'],['coordinacion','Coordinación académica',182,269,21,30,'','admin'],
+ ['biblioteca','Biblioteca',128,300,75,42,'','serv'],['a2','A2',84,290,30,38,'Nave 1','aula'],['a1','A1',84,330,30,46,'Nave 1','aula'],['trabajo-social','Trabajo Social',128,344,75,32,'','admin'],
+ ['laboratorio-2','Laboratorio 2',248,201,70,37,'Nave 6','lab'],
+ ['contraloria','Contraloría',248,244,66,21,'','admin'],['a7','A7',248,267,62,36,'','aula'],['bano-z5','Baño',248,305,62,28,'','serv'],
+ ['cafeteria','Cafetería',316,340,84,52,'','serv'],['a23','A23',438,340,26,52,'Nave 15','aula'],['a24','A24',466,340,26,52,'Nave 15','aula'],['a25','A25',494,340,26,52,'Nave 15','aula'],
+ ['bodega-n15a','Bodega',522,340,26,52,'','serv'],['bodega-n15b','Bodega',550,340,26,52,'','serv'],
+ ['taller-n16','Taller de Turismo',607,251,40,78,'Nave 16','taller'],['taller-n17','Taller de Circuitos eléctricos',692,255,42,78,'Nave 17','taller'],
+ ['bano-general','Baño general',400,268,24,58,'','serv']
+];
+const ROOMS=RAW.map(r=>({id:r[0],name:r[1],x:r[2],y:r[3],w:r[4],h:r[5],nave:r[6],type:r[7],kind:r[8]||'house'}));
+const OBST=ROOMS.filter(r=>r.kind==='house'||r.kind==='roof');
+// Sin paso entre Nave 14 (A22) y Techado 1 (confirmado en sitio)
+const NOPASS=[{id:'sin-paso-n14-t1',name:'Sin paso',x:436,y:124,w:47,h:11,kind:'house',type:'muro'}];OBST.push(...NOPASS);
+// Espacios que, por recorrido real, se unen a otro punto de reunión
+const FORCE={'taller-n11':'PR2','bano-general':'PR2','a13':'PR1','a14':'PR1','a15':'PR1','bano-n10':'PR1','bodega-n10':'PR1'};
+const PR={PR1:{n:'Punto de reunión 1',d:'Cancha, lado norte',p:[585,110]},PR2:{n:'Punto de reunión 2',d:'Cancha, lado sur-oriente',p:[680,175]},PR3:{n:'Punto de reunión 3',d:'Zona poniente, junto al estacionamiento',p:[40,222]}};
+const N={PR1:[585,110],PR2:[680,175],PR3:[40,222],P:[38,150],PN:[38,60],H1a:[95,166],W1:[121,168],H1b:[160,166],S1:[200,45],S2:[200,110],S3:[200,166],H1c:[245,166],X0:[275,25],X1:[275,72],M1:[292,78],M2:[292,120],H1d:[292,166],
+E1:[374,80],E2:[374,120],G0:[374,153],Q:[380,188],N1:[423,30],N2:[423,80],N3:[423,130],G1:[423,151],F1:[500,130],FN:[505,45],FE:[490,90],P1:[352,232],K0:[326,252],
+W2:[121,258],W2b:[121,277],WA:[100,277],WB:[79,277],AD:[165,258],C1:[225,188],C2:[225,258],C3:[225,320],C3b:[225,345],C4:[225,392],W3:[121,388],B1:[290,340],BOT:[290,370],K1:[326,336],
+R1:[393,262],R2:[393,336],R3:[432,262],R4:[432,334],R5:[520,334],R6:[597,334],FS:[597,242],FW:[500,192],T:[670,247],SE:[660,368],SE2:[760,368],SE3:[760,250]};
+// corredores: nombre, ancho aproximado en unidades del plano
+const CORR={cn:['Pasillo central norte',58],ct:['Corredor transversal',28],pk:['Estacionamiento',46],cs:['Pasillo central sur',45],po:['Pasillo poniente',14],ad:['Pasillo de administración',21],
+ga:['Paso entre galera y prefectura',15],nb:['Pasillo inferior (biblioteca–baños)',28],ca:['Paso cafetería–Taller de Ofimática',7],pt:['Patio central',40],nv:['Pasillo Naves 9 y 10',30],x8:['Paso entre Naves 8 y 10',10],
+e13:['Pasillo poniente de Nave 13',20],pn:['Paso entre Taller de Informática y Nave 13',14],n1314:['Pasillo entre Naves 13 y 14',26],sn:['Salida norte a la cancha',36],
+bg:['Paso del baño general',14],sur:['Corredor sur (Nave 15)',12],t16:['Paso Techado 2–Taller de Turismo',20],ts:['Paso entre talleres 16 y 17',45],se:['Perímetro sur-oriente',30],ce:['Cancha',200]};
+const EDGES=[['S1','S2','cn'],['S2','S3','cn'],['P','PR3','pk'],['PN','P','pk'],['H1a','P','pk'],['H1a','W1','ct'],['W1','H1b','ct'],['H1b','S3','ct'],['S3','H1c','ct'],['H1c','H1d','ct'],['H1d','G0','ct'],['H1d','Q','ct'],
+['S3','C1','cs'],['C1','C2','cs'],['C2','C3','cs'],['C3','C3b','cs'],['C3b','C4','cs'],['W1','W2','po'],['W2','W2b','po'],['W2b','W3','po'],['W2','AD','ad'],['AD','C2','ad'],
+['W2b','WA','ga'],['WA','WB','ga'],['WB','PR3','ga'],['W3','C4','nb'],['C4','BOT','nb'],['BOT','B1','nb'],['C3b','B1','nb'],['B1','K1','ca'],['K1','R2','ca'],
+['G0','Q','pt'],['Q','P1','pt'],['P1','K0','pt'],['K0','K1','pt'],['P1','R1','pt'],['Q','R1','pt'],['X0','X1','x8'],['X1','M1','x8'],['M1','M2','nv'],['M2','H1d','nv'],['M1','E1','nv'],
+['E1','E2','e13'],['E2','G0','e13'],['G0','G1','pn'],['N1','N2','n1314'],['N2','N3','n1314'],['N3','G1','n1314'],['N1','FN','sn'],
+['R1','R2','bg'],['R1','R3','bg'],['R3','R4','bg'],['R2','R4','sur'],['R4','R5','sur'],['R5','R6','sur'],['R6','FS','t16'],['T','SE','ts'],['R6','SE','se'],['SE','SE2','se'],['SE2','SE3','se'],
+['F1','PR1','ce'],['FN','PR1','ce'],['FE','PR1','ce'],['FS','PR1','ce'],['FW','PR1','ce'],['FW','PR2','ce'],['FS','PR2','ce'],['T','PR2','ce'],['PR1','PR2','ce'],['SE3','PR2','ce']];
+const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function hit(a,b,r){const x0=r.x+.6,y0=r.y+.6,x1=r.x+r.w-.6,y1=r.y+r.h-.6,dx=b[0]-a[0],dy=b[1]-a[1];let t0=0,t1=1;
+  const p=[-dx,dx,-dy,dy],q=[a[0]-x0,x1-a[0],a[1]-y0,y1-a[1]];
+  for(let i=0;i<4;i++){if(p[i]===0){if(q[i]<0)return false}else{const t=q[i]/p[i];if(p[i]<0){if(t>t1)return false;if(t>t0)t0=t}else{if(t<t0)return false;if(t<t1)t1=t}}}return true}
+const clear=(a,b,skip)=>OBST.every(r=>r===skip||!hit(a,b,r));
+const inside=(p,skip)=>OBST.some(r=>r!==skip&&p[0]>r.x&&p[0]<r.x+r.w&&p[1]>r.y&&p[1]<r.y+r.h);
+const gapTo=(p,r)=>Math.hypot(Math.max(r.x-p[0],0,p[0]-r.x-r.w),Math.max(r.y-p[1],0,p[1]-r.y-r.h));
+const cramped=(p,skip)=>OBST.some(r=>r!==skip&&gapTo(p,r)<5);
+const ROUTABLE=ROOMS.filter(r=>r.type!=='exterior');
+const SIDES={sup:'superior',inf:'inferior',izq:'izquierdo',der:'derecho'};
+const CAND={};
+ROUTABLE.forEach(r=>{const o=3,ds=[['sup',[r.x+r.w/2,r.y-o]],['inf',[r.x+r.w/2,r.y+r.h+o]],['izq',[r.x-o,r.y+r.h/2]],['der',[r.x+r.w+o,r.y+r.h/2]]];
+  CAND[r.id]=[];ds.forEach(([s,p])=>{if(inside(p,r)||cramped(p,r)||p[1]<4)return;for(const k in N){const L=len(p,N[k]);if(L<=48&&clear(p,N[k],r))CAND[r.id].push({side:s,door:p,node:k,L})}})});
+function solve(blocked,active){
+  const adj={};for(const k in N)adj[k]=[];
+  EDGES.forEach(([a,b,c])=>{if(blocked.has(c))return;const d=len(N[a],N[b]);adj[a].push([b,d,c]);adj[b].push([a,d,c])});
+  const T={};active.forEach(pr=>{const dist={},nxt={},done=new Set;for(const k in N)dist[k]=Infinity;dist[pr]=0;
+    for(;;){let u=null,m=Infinity;for(const k in dist)if(!done.has(k)&&dist[k]<m){m=dist[k];u=k}if(u===null)break;done.add(u);
+      adj[u].forEach(([v,d])=>{if(dist[u]+d<dist[v]){dist[v]=dist[u]+d;nxt[v]=u}})}T[pr]={dist,nxt}});
+  const R={};ROUTABLE.forEach(r=>{let best=null;const prs=FORCE[r.id]&&active.includes(FORCE[r.id])?[FORCE[r.id]]:active;CAND[r.id].forEach(c=>prs.forEach(pr=>{const t=T[pr].dist[c.node]+c.L;if(t<Infinity&&(!best||t<best.L))best={pr,c,L:t}}));
+    if(!best){R[r.id]=null;return}const path=[best.c.node];let u=best.c.node;while(u!==best.pr){u=T[best.pr].nxt[u];path.push(u)}
+    R[r.id]={pr:best.pr,side:best.c.side,door:best.c.door,path,L:best.L}});
+  return R;
+}
+/*GEO-END*/
+const PRC={PR1:{c:'var(--p1)',l:'var(--p1l)',k:1},PR2:{c:'var(--p2)',l:'var(--p2l)',k:2},PR3:{c:'var(--p3)',l:'var(--p3l)',k:3}};
+const HGT={aula:14,taller:18,lab:16,admin:12,serv:10,techado:20};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ekey=(a,b)=>a<b?a+'|'+b:b+'|'+a;const ECORR={};EDGES.forEach(([a,b,c])=>ECORR[ekey(a,b)]=c);
+const SHORT=n=>n.replace(/^Taller de /,'T. ').replace('Coordinación académica','Coord.').replace('Servicio médico','S. méd.').replace('Trabajo Social','T. Social').replace('Laboratorio','Lab.').replace('Aula de medios','A. medios').replace('Circuitos eléctricos','Circuitos');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let st={cm:56,gp:35,blocked:[],off:[],sel:null,view:'all',is3d:true,rx:52,rz:-22,zoom:1};
+try{const s=JSON.parse(localStorage.getItem('evac21b')||'{}');['cm','gp','blocked','off','is3d','rz'].forEach(k=>{if(k in s)st[k]=s[k]})}catch(e){}
+const save=()=>{try{localStorage.setItem('evac21b',JSON.stringify({cm:st.cm,gp:st.gp,blocked:st.blocked,off:st.off,is3d:st.is3d,rz:st.rz}))}catch(e){}};
+const occ=r=>{if(['aula','taller','lab'].includes(r.type))return st.gp+1;if(r.type==='admin')return 4;if(r.id==='biblioteca'||r.id==='cafeteria')return 15;if(r.id==='servicio-medico')return 2;return 0};
+const m=u=>u*st.cm/279,sec=u=>Math.round(30+m(u)),fmtT=s=>s<60?s+' s':Math.floor(s/60)+' min'+(s%60?' '+s%60+' s':'');
+let R={},flow={};
+function compute(){const act=['PR1','PR2','PR3'].filter(k=>!st.off.includes(k));R=solve(new Set(st.blocked),act);flow={};
+  ROUTABLE.forEach(r=>{const x=R[r.id];if(!x)return;for(let i=0;i<x.path.length-1;i++){const a=x.path[i],b=x.path[i+1],k=ekey(a,b);flow[k]=flow[k]||{a,b,n:0,pr:x.pr};flow[k].n+=occ(r)}})}
+const corrs=x=>{const o=[];for(let i=0;i<x.path.length-1;i++){const c=ECORR[ekey(x.path[i],x.path[i+1])];if(o[o.length-1]!==c)o.push(c)}return o.filter(c=>c!=='ce'&&c!=='pk')};
+
+/* ---------- maqueta 3D ---------- */
+const plan=SR.getElementById('plan'),stage=SR.getElementById('stage');
+const px=n=>(+n).toFixed(2)+'px';
+const part=(cls,l,t,w,h,o,tf,inner)=>`<div class="p ${cls}" style="left:${px(l)};top:${px(t)};width:${px(w)};height:${px(h)};transform-origin:${o};transform:${tf}">${inner||''}</div>`;
+const wins=(len,door)=>{const n=Math.max(0,Math.floor(len/15));let s='';for(let k=0;k<n;k++){const cx=len*(k+.5)/n;s+=`<i class="win" style="left:${px(cx-2.6)};width:5.2px"></i>`}return s};
+let html='<div class="ground"></div><div class="field"></div>';
+const ex=ROOMS.filter(r=>r.type==='exterior');
+ex.forEach(r=>{if(r.kind==='flat')html+=`<div class="pk" data-x="${r.id}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"></div>`;
+  else html+=`<div class="pitch" data-x="${r.id}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"><svg viewBox="0 0 100 70" preserveAspectRatio="none"><g fill="none" stroke="#fff" stroke-width=".7" vector-effect="non-scaling-stroke" opacity=".85"><rect x="2" y="2" width="96" height="66"/><line x1="50" y1="2" x2="50" y2="68"/><ellipse cx="50" cy="35" rx="7" ry="10"/><rect x="2" y="21" width="10" height="28"/><rect x="88" y="21" width="10" height="28"/></g></svg></div>`});
+html+='<svg class="rt" id="rt" viewBox="0 0 774 404"></svg>';
+[[498,19,9],[756,19,9],[357,146,8]].forEach(([x,y,r])=>html+=`<div class="tree" style="left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px"><i></i><i></i></div>`);
+ROUTABLE.forEach(r=>{const H=HGT[r.type]||12,w=r.w,h=r.h;let o='';
+  const vert=h>w*1.3,lab=SHORT(r.name),fs=Math.max(4.6,Math.min(8.5,(vert?h:w)/(lab.length*.6),(vert?w:h)*.42));
+  const top=`<span class="nm" style="font-size:${fs.toFixed(1)}px;${vert?'writing-mode:vertical-rl;transform:rotate(180deg)':''}">${esc(lab)}</span><span class="bd"></span>`;
+  if(r.kind==='roof'){[[3,3],[w-5,3],[3,h-3],[w-5,h-3]].forEach(([x,y])=>o+=`<i class="post" style="left:${x}px;top:${y-H}px;height:${H}px;transform-origin:bottom;transform:rotateX(-90deg)"></i>`);
+    o+=part('tp',0,0,w,h,'center',`translateZ(${H}px)`,top)}
+  else{o+=part('ws',0,h-H,w,H,'bottom','rotateX(-90deg)',wins(w))+part('wn',0,0,w,H,'top','rotateX(90deg)')+part('we',w-H,0,H,h,'right','rotateY(90deg)')+part('ww',0,0,H,h,'left','rotateY(-90deg)')+part('tp',0,0,w,h,'center',`translateZ(${H}px)`,top)}
+  html+=`<div class="room${r.kind==='roof'?' roof':''}" data-id="${r.id}" tabindex="0" role="button" aria-label="${esc(r.name)}" style="left:${r.x}px;top:${r.y}px;width:${w}px;height:${h}px">${o}</div>`});
+Object.entries(PR).forEach(([k,p])=>{const [x,y]=p.p,c=PRC[k];
+  html+=`<div class="ring r1" data-pr="${k}" style="left:${x}px;top:${y}px;background:radial-gradient(circle,${c.c} 0 38%,color-mix(in srgb,${c.c} 30%,transparent) 40%)"></div><div class="ring r2" data-pr="${k}" style="left:${x}px;top:${y}px;border-color:${c.c}"></div>`;
+  html+=`<div class="sign" data-pr="${k}" style="left:${x}px;top:${y}px"><div class="bb" style="left:-40px;width:80px"><div class="board2"><svg width="18" height="18" viewBox="0 0 20 20"><g fill="#fff"><circle cx="10" cy="10" r="2.6"/><path d="M10 1l3 4h-6zM10 19l-3-4h6zM1 10l4-3v6zM19 10l-4 3v-6z"/></g></svg><small>Punto de<br>reunión</small><span class="num" style="background:${c.c}">${c.k}</span></div><div class="pole" style="height:26px"></div></div></div>`});
+html+='<div id="rsigns"></div>';
+plan.innerHTML=html;
+const rt=SR.getElementById('rt'),rsigns=SR.getElementById('rsigns');
+const roomEl={};plan.querySelectorAll('.room').forEach(e=>roomEl[e.dataset.id]=e);
+
+function arrowsOn(a,b,col,size,speed,cls){const L=len(a,b);if(L<4)return'';const n=Math.max(1,Math.round(L/24)),dur=(L/speed).toFixed(2),pth=`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
+  const tri=`M${-size} ${-size*.85}L${size*1.1} 0L${-size} ${size*.85}L${-size*.45} 0z`;
+  if(RM){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;return `<path class="${cls}" d="${tri}" fill="${col}" stroke="#fff" stroke-width=".8" transform="translate(${mx} ${my}) rotate(${ang})"/>`}
+  let s='';for(let i=0;i<n;i++)s+=`<path class="${cls}" d="${tri}" fill="${col}" stroke="#fff" stroke-width=".8"><animateMotion dur="${dur}s" begin="-${(dur*i/n).toFixed(2)}s" repeatCount="indefinite" rotate="auto" path="${pth}"/></path>`;return s}
+
+function drawRoutes(){
+  const v=st.view,sel=st.sel&&R[st.sel];let s='<g opacity=".55">';
+  EDGES.forEach(([a,b,c])=>{if(st.blocked.includes(c))s+=`<line x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="4 3"/>`});s+='</g>';
+  NOPASS.forEach(w=>{s+=`<g><rect x="${w.x}" y="${w.y+2}" width="${w.w}" height="${w.h-4}" fill="var(--red)" opacity=".85" rx="1.5"/><text x="${w.x+w.w/2}" y="${w.y+w.h/2+.3}" text-anchor="middle" dominant-baseline="central" style="font:800 5.2px var(--d)" fill="#fff">SIN PASO</text></g>`});
+  const show=pr=>v==='all'||v===pr;
+  const dimAll=!!sel;
+  // franjas de ruta
+  Object.values(flow).forEach(f=>{if(!show(f.pr))return;const a=N[f.a],b=N[f.b],c=PRC[f.pr].c,w=Math.min(10,3+f.n/55);
+    s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w.toFixed(1)}" stroke-linecap="round" opacity="${dimAll?.22:.42}"/>`});
+  ROUTABLE.forEach(r=>{const x=R[r.id];if(!x||!show(x.pr))return;const n=N[x.path[0]];s+=`<line x1="${x.door[0]}" y1="${x.door[1]}" x2="${n[0]}" y2="${n[1]}" stroke="${PRC[x.pr].c}" stroke-width="2" stroke-dasharray="3 2" opacity="${dimAll?.2:.6}"/>`});
+  // flechas animadas
+  if(!dimAll){Object.values(flow).forEach(f=>{if(show(f.pr))s+=arrowsOn(N[f.a],N[f.b],PRC[f.pr].c,4.4,22,'')});
+    ROUTABLE.forEach(r=>{const x=R[r.id];if(x&&show(x.pr))s+=arrowsOn(x.door,N[x.path[0]],PRC[x.pr].c,3,18,'')})}
+  // pasos estrechos
+  Object.values(flow).forEach(f=>{if(!show(f.pr))return;const c=CORR[ECORR[ekey(f.a,f.b)]];if(c[1]<15){const a=N[f.a],b=N[f.b],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;
+    s+=`<g transform="translate(${x} ${y+9})"><path d="M0 -6L6 4.5H-6z" fill="var(--yel)" stroke="#5a4700" stroke-width=".7"/><text y="3" text-anchor="middle" style="font:800 6.5px var(--d)" fill="#3a2d00">!</text></g>`}});
+  // ruta seleccionada
+  if(sel){const pts=[sel.door,...sel.path.map(k=>N[k])],c=PRC[sel.pr].c,pl=pts.map(p=>p.join(',')).join(' ');
+    s+=`<polyline points="${pl}" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${pl}" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    for(let i=0;i<pts.length-1;i++)s+=arrowsOn(pts[i],pts[i+1],'#fff',3.4,30,'');
+    s+=`<circle cx="${sel.door[0]}" cy="${sel.door[1]}" r="6" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${sel.door[0]}" y="${sel.door[1]-10}" text-anchor="middle" style="font:800 8px var(--d)" fill="var(--ink)" stroke="var(--paper)" stroke-width="2.5" paint-order="stroke">Estás aquí</text>`}
+  rt.innerHTML=s;
+  // letreros de ruta en cruces
+  const inDeg={};Object.values(flow).forEach(f=>{inDeg[f.b]=(inDeg[f.b]||0)+1});
+  let g='';Object.keys(inDeg).forEach(k=>{if(k.startsWith('PR')||inDeg[k]<2)return;const f=Object.values(flow).find(f=>f.b===k);if(!show(f.pr))return;const c=PRC[f.pr];
+    g+=`<div class="sign" style="left:${N[k][0]}px;top:${N[k][1]}px"><div class="bb" style="left:-22px;width:44px;opacity:${sel&&!sel.path.includes(k)?.25:1}"><div class="board2" style="padding:2px 4px;gap:3px"><svg width="10" height="10" viewBox="0 0 20 20"><path d="M2 10h12M10 4l6 6-6 6" stroke="#fff" stroke-width="3" fill="none"/></svg><small>Ruta</small><span class="num" style="background:${c.c};width:13px;height:13px;font-size:8.5px">${c.k}</span></div><div class="pole" style="height:14px"></div></div></div>`});
+  rsigns.innerHTML=g;
+}
+function paintRooms(){
+  ROUTABLE.forEach(r=>{const e=roomEl[r.id],x=R[r.id];const c=x?PRC[x.pr]:{c:'var(--red)',l:'light-dark(#f4c6cc,#5a2a31)',k:'!'};
+    e.style.setProperty('--pc',c.c);e.style.setProperty('--pl',c.l);e.querySelector('.bd').textContent=c.k;
+    e.classList.toggle('dim',st.view!=='all'&&(!x||x.pr!==st.view));e.classList.toggle('sel',st.sel===r.id)});
+  plan.querySelectorAll('[data-pr]').forEach(e=>{const k=e.dataset.pr;e.classList.toggle('hidden',st.off.includes(k)||(st.view!=='all'&&st.view!==k))});
+}
+
+/* ---------- cámara ---------- */
+function camera(){
+  if(walk){walkCam();return}
+  const W=stage.clientWidth,H=stage.clientHeight;let bx0=0,by0=0,bx1=774,by1=404;
+  if(st.view!=='all'){const ps=ROUTABLE.filter(r=>R[r.id]&&R[r.id].pr===st.view);bx0=PR[st.view].p[0]-50;by0=PR[st.view].p[1]-50;bx1=bx0+100;by1=by0+100;
+    ps.forEach(r=>{bx0=Math.min(bx0,r.x);by0=Math.min(by0,r.y);bx1=Math.max(bx1,r.x+r.w);by1=Math.max(by1,r.y+r.h)});bx0-=16;by0-=16;bx1+=16;by1+=16}
+  const bw=bx1-bx0,bh=by1-by0,cx=(bx0+bx1)/2,cy=(by0+by1)/2;
+  const k=Math.min(3.4,(W-30)/bw,(H-40)/bh*(st.is3d?1.35:1))*(st.is3d?.86:1)*st.zoom;
+  const rx=st.is3d?st.rx:0,rz=st.is3d?st.rz:0;
+  plan.style.transform=`scale(${k.toFixed(3)}) rotateX(${rx}deg) rotateZ(${rz}deg) translate(${(387-cx).toFixed(1)}px,${(202-cy).toFixed(1)}px)`;
+  plan.style.setProperty('--face',(-rz)+'deg');plan.style.setProperty('--stand',st.is3d?'-90deg':'0deg');
+  SR.getElementById('b3d').textContent=st.is3d?'2D':'3D';
+}
+
+/* ---------- textos ---------- */
+function legend(){
+  const agg={};ROUTABLE.forEach(r=>{const x=R[r.id];if(x)agg[x.pr]=(agg[x.pr]||0)+1});
+  SR.getElementById('legend').innerHTML=Object.keys(PR).filter(k=>!st.off.includes(k)).map(k=>`<button type="button" class="lg" data-v="${k}" style="${st.view===k?'box-shadow:0 0 0 2px '+PRC[k].c:''}"><i style="background:${PRC[k].c}">${PRC[k].k}</i>${esc(PR[k].d.replace(', junto al estacionamiento',''))} <span>${agg[k]||0} espacios</span></button>`).join('');
+  SR.getElementById('legend').querySelectorAll('.lg').forEach(b=>b.onclick=()=>setView(st.view===b.dataset.v?'all':b.dataset.v));
+}
+function info(){
+  const el=SR.getElementById('info'),r=ROOMS.find(x=>x.id===st.sel);
+  if(!r){if(st.view==='all'){el.innerHTML=`<div class="hd" style="background:var(--nom)"><b>Busca tu salón</b><span>Su color te dice a qué punto ir</span></div><div class="bdy"><span>Sigue las flechas de ese color hasta el letrero verde. Toca tu salón en el mapa para ver tu ruta exacta.</span><button type="button" class="walkbtn" id="freeW">Recorrer la escuela caminando</button>`+Object.keys(PR).filter(k=>!st.off.includes(k)).map(k=>`<button type="button" class="lg" data-v="${k}"><i style="background:${PRC[k].c}">${PRC[k].k}</i>Ver mapa del Punto ${PRC[k].k}</button>`).join('')+`</div>`;el.querySelectorAll('.lg').forEach(b=>b.onclick=()=>setView(b.dataset.v));el.querySelector('#freeW').onclick=()=>startFree();return}
+    const k=st.view,ls=ROUTABLE.filter(q=>R[q.id]&&R[q.id].pr===k);
+    el.innerHTML=`<div class="hd" style="background:${PRC[k].c}"><b>Punto de reunión ${PRC[k].k}</b><span>${esc(PR[k].d)}</span></div><div class="bdy"><span>Si estás en uno de estos espacios, ven aquí. Tócalo para ver su ruta:</span><div style="display:flex;flex-wrap:wrap;gap:6px">${ls.map(q=>`<button type="button" class="rb" data-id="${q.id}" style="border-left:5px solid ${PRC[k].c}">${esc(q.name)}</button>`).join('')||'<span class="muted">Nadie en este escenario</span>'}</div></div>`;el.querySelectorAll('.rb').forEach(b=>b.onclick=()=>select(b.dataset.id));return}
+  if(r.type==='exterior'){el.innerHTML=`<div class="bdy"><b style="font:800 18px var(--d)">${esc(r.name)}</b><span>${r.kind==='pitch'?'Aquí están los puntos 1 y 2. Quien esté en la cancha se concentra en el centro, lejos de porterías, postes y bardas.':'Junto a esta área está el punto 3. Durante la emergencia no se mueven vehículos.'}</span></div>`;return}
+  const x=R[r.id];
+  if(!x){el.innerHTML=`<div class="hd" style="background:var(--red)"><b>${esc(r.name)}: sin salida</b><span>Con los pasillos bloqueados</span></div><div class="bdy">Repliegue dentro del espacio, lejos de ventanas, y esperar a la brigada de búsqueda y rescate.</div><button class="x" type="button" aria-label="Cerrar">✕</button>`;el.querySelector('.x').onclick=()=>select(null);return}
+  const c=PRC[x.pr],cs=corrs(x),narrow=cs.filter(q=>CORR[q][1]<15);
+  el.innerHTML=`<div class="hd" style="background:${c.c}"><b>${esc(r.name)} → Punto ${c.k}</b><span>${esc(PR[x.pr].d)}</span></div><button class="x" type="button" aria-label="Cerrar">✕</button>
+   <div class="bdy"><button type="button" class="walkbtn" id="goW" style="background:${c.c};color:#fff">Recorrer mi ruta</button><div class="nums"><div><b>≈ ${Math.round(m(x.L))} m</b><span>caminando</span></div><div><b>≈ ${fmtT(sec(x.L))}</b><span>hasta el punto</span></div></div>
+   <span>Sal por el lado ${SIDES[x.side]} del edificio${cs.length?' y sigue: '+cs.map(q=>esc(CORR[q][0])).join(' → '):''}.</span>
+   ${narrow.length?`<div class="warn">Paso estrecho (${narrow.map(q=>esc(CORR[q][0])).join(', ')}): en fila, sin rebasar.</div>`:''}
+   <span class="muted">Al llegar: fórmate con tu grupo y espera el pase de lista.</span>${st.view==='all'?`<button type="button" class="lg" id="goA"><i style="background:${c.c}">${c.k}</i>Acercar al mapa del Punto ${c.k}</button>`:''}</div>`;
+  el.querySelector('#goW').onclick=()=>startRoute(r.id);const ga=el.querySelector('#goA');if(ga)ga.onclick=()=>{const id=st.sel;setView(x.pr);select(id)};
+  el.querySelector('.x').onclick=()=>select(null);
+}
+function cols(){
+  SR.getElementById('cols').innerHTML=Object.keys(PR).map(k=>{const ls=ROUTABLE.filter(q=>R[q.id]&&R[q.id].pr===k),off=st.off.includes(k);
+    const p=ls.reduce((s,q)=>s+occ(q),0),mx=Math.max(0,...ls.map(q=>R[q.id].L));
+    return `<div class="col"><div class="h" style="background:${off?'var(--muted)':PRC[k].c}"><i style="color:${PRC[k].c}">${PRC[k].k}</i><div><b>Punto de reunión ${PRC[k].k}</b><span>${esc(PR[k].d)}</span></div></div>
+     <div class="ls">${off?'<span class="muted">Desactivado en el simulacro</span>':ls.map(q=>`<button type="button" class="rb" data-id="${q.id}" style="border-left:5px solid ${PRC[k].c}">${esc(q.name)}${q.nave?' <span class="muted">'+esc(q.nave)+'</span>':''}</button>`).join('')}</div>
+     ${off||!ls.length?'':`<div class="ft">${ls.length} espacios · ≈ ${p} personas · el más lejano a ≈ ${fmtT(sec(mx))}</div>`}</div>`}).join('');
+  SR.querySelectorAll('#cols .rb').forEach(b=>b.onclick=()=>{select(b.dataset.id);SR.querySelector('.board').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})});
+  const none=ROUTABLE.filter(r=>R[r.id]===null);
+  SR.getElementById('scnTxt').textContent=st.blocked.length||st.off.length?`Simulacro activo: ${st.blocked.length} pasillo(s) bloqueado(s)${none.length?', '+none.length+' espacio(s) sin salida':''}`:'';
+}
+function analysis(){
+  const agg={};ROUTABLE.forEach(r=>{const x=R[r.id];if(!x)return;const a=agg[x.pr]=agg[x.pr]||{n:0,p:0,L:0};a.n++;a.p+=occ(r);a.L=Math.max(a.L,x.L)});
+  SR.querySelector('#prTable tbody').innerHTML=Object.keys(PR).map(k=>{const a=agg[k];return `<tr><td><b style="color:${PRC[k].c}">Punto ${PRC[k].k}</b></td><td>${esc(PR[k].d)}</td>${st.off.includes(k)?'<td colspan="4" class="muted">Desactivado</td>':a?`<td class="n">${a.n}</td><td class="n">${a.p}</td><td class="n">≈ ${Math.round(m(a.L))} m</td><td class="n">≈ ${fmtT(sec(a.L))}</td>`:'<td class="n">0</td><td class="n">0</td><td></td><td></td>'}</tr>`}).join('');
+  const bott=Object.values(flow).filter(f=>CORR[ECORR[ekey(f.a,f.b)]][1]<15),bn=[...new Set(bott.map(f=>ECORR[ekey(f.a,f.b)]))];
+  const F=[['g','La cancha es la zona segura principal',`Es el único espacio abierto grande. Se divide en dos puntos (1 y 2) para que los grupos del norte y los talleres del sur no se crucen.`]];
+  if(bn.length)F.push(['r','Pasos estrechos en las rutas',bn.map(c=>`${CORR[c][0]} (≈ ${m(CORR[c][1]).toFixed(1)} m)`).join(', ')+'. Mantenerlos libres y medirlos en sitio.']);
+  F.push(['r','Techados y galera no son punto de reunión','Láminas y estructuras pueden caer. El punto de reunión va a cielo abierto, nunca bajo malla, domo o techumbre.']);
+  F.push(['y','Punto 3 por confirmar',agg.PR3?`Recibe ${agg.PR3.n} espacios (≈ ${agg.PR3.p} personas) para que no crucen toda la escuela. Solo sirve si es terreno abierto y amplio, lejos de la barda y sin vehículos en movimiento. Desactívalo en Simulacro para ver los tiempos sin él.`:'Desactivado: el lado poniente cruza la escuela hasta la cancha.']);
+  F.push(['y','Cortes de energía y gas','Laboratorios, talleres de Informática y Circuitos eléctricos y la cafetería: la brigada corta energía y gas.']);
+  const col={g:['light-dark(#e3f3e8,#173326)','Bien'],r:['light-dark(#fde6e9,#3a1a20)','Atender'],y:['light-dark(#fff6cc,#3a3312)','Verificar']};
+  SR.getElementById('finds').innerHTML=F.map(([c,t,d])=>`<div class="card"><span class="tg" style="background:${col[c][0]}">${col[c][1]}</span><h3>${esc(t)}</h3><p style="margin:0;font-size:15px">${esc(d)}</p></div>`).join('');
+  SR.getElementById('signs').innerHTML=`<li><b>${3-st.off.length}</b> de Punto de reunión.</li><li>≈ <b>${Object.keys(flow).length}</b> de Ruta de evacuación, una por tramo usado.</li><li><b>${ROUTABLE.filter(r=>['aula','taller','lab','admin'].includes(r.type)).length}</b> de Zona de menor riesgo, una por salón u oficina.</li><li>Este mapa por área junto a la puerta de cada salón.</li>`;
+}
+function chips(){
+  const pr=SR.getElementById('prs');
+  pr.innerHTML=Object.keys(PR).map(k=>`<button type="button" class="chip pr" data-k="${k}" aria-pressed="${!st.off.includes(k)}">Punto ${PRC[k].k} · ${esc(PR[k].d)}</button>`).join('');
+  pr.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(st.off.includes(k))st.off=st.off.filter(x=>x!==k);else if(st.off.length<2)st.off.push(k);if(st.off.includes(st.view))st.view='all';update()});
+  const used=new Set(Object.keys(flow).map(k=>ECORR[k]));
+  const bl=SR.getElementById('blk'),list=Object.keys(CORR).filter(c=>c!=='ce'&&c!=='pk'&&(used.has(c)||st.blocked.includes(c)));
+  bl.innerHTML=list.map(c=>`<button type="button" class="chip" data-c="${c}" aria-pressed="${st.blocked.includes(c)}">${st.blocked.includes(c)?'Bloqueado: ':''}${esc(CORR[c][0])}</button>`).join('')+(st.blocked.length?'<button type="button" class="chip" id="rst" style="border-style:dashed">Quitar bloqueos</button>':'');
+  bl.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;st.blocked=st.blocked.includes(c)?st.blocked.filter(x=>x!==c):[...st.blocked,c];update()});
+  const rst=SR.getElementById('rst');if(rst)rst.onclick=()=>{st.blocked=[];update()};
+}
+function tabs(){SR.querySelectorAll('.tab').forEach(t=>{t.setAttribute('aria-selected',t.dataset.v===st.view);t.disabled=st.off.includes(t.dataset.v)})}
+function refresh(){paintRooms();drawRoutes();info();legend();tabs()}
+function update(){compute();refresh();cols();analysis();chips();camera();save()}
+function select(id){st.sel=id;if(id&&st.view!=='all'&&R[id]&&R[id].pr!==st.view)st.view='all';refresh();camera()}
+const HASH={all:'general',PR1:'punto-1',PR2:'punto-2',PR3:'punto-3'};
+function setView(v,fromHash){if(walk)stopWalk();st.view=v;st.sel=null;st.zoom=1;refresh();camera();if(!fromHash){try{history.replaceState(null,'','#'+HASH[v])}catch(e){location.hash=HASH[v]}}}
+function readHash(){const h=location.hash.slice(1),v=Object.keys(HASH).find(k=>HASH[k]===h);if(v&&!st.off.includes(v))setView(v,true)}
+
+/* ---------- recorrido ---------- */
+let walk=null,raf=0,lastT=0;const keys={};
+const hud=SR.getElementById('hud'),pad=SR.getElementById('pad');
+const PERSON='<svg width="10" height="10" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="4.5" r="2.6"/><path d="M10 8h4l2.2 6.2-1.8.6L13 11v4l2.4 7h-2.2L11.5 16 10 22H7.8l2.2-7V11l-1.4 3.8-1.8-.6z"/></svg>';
+function walkerEl(){let w=plan.querySelector('.walker');if(!w){w=document.createElement('div');w.className='walker';plan.appendChild(w)}return w}
+function drawWalker(col){const w=walkerEl();w.style.left=walk.x+'px';w.style.top=walk.y+'px';
+  if(w.dataset.c!==col){w.dataset.c=col;w.innerHTML=`<div class="ring r1" style="left:0;top:0;width:9px;height:9px;background:${col};box-shadow:0 0 0 1.2px #fff"></div><div class="bb" style="left:-7px;width:14px"><span class="num" style="background:${col};width:14px;height:14px;box-shadow:0 0 0 1px #fff">${PERSON}</span><div class="pole" style="height:8px;width:1.5px;background:${col}"></div></div>`}}
+function walkCam(){const W=stage.clientWidth,H=stage.clientHeight,K=Math.max(1.8,Math.min(4.2,W/210)),phi=-90-walk.h;
+  plan.style.transform=`translateY(${(H*.2).toFixed(0)}px) scale(${K.toFixed(2)}) rotateX(66deg) rotateZ(${phi.toFixed(2)}deg) translate(${(387-walk.x).toFixed(2)}px,${(202-walk.y).toFixed(2)}px)`;
+  plan.style.setProperty('--face',(-phi)+'deg');plan.style.setProperty('--stand','-90deg')}
+const angD=(a,b)=>{let d=(b-a)%360;if(d>180)d-=360;if(d<-180)d+=360;return d};
+function enterWalk(){stage.classList.add('walking');hud.hidden=false;SR.getElementById('hintL').textContent=walk.mode==='free'?'Flechas del teclado, W A S D o los botones para caminar. Esc para salir.':'Recorrido a velocidad x3. Esc para salir.';cancelAnimationFrame(raf);lastT=0;raf=requestAnimationFrame(tick)}
+function startRoute(id){const x=R[id];if(!x)return;const pts=[x.door,...x.path.map(k=>N[k])];let tot=0;for(let i=0;i<pts.length-1;i++)tot+=len(pts[i],pts[i+1]);
+  st.sel=id;if(st.view!=='all'&&st.view!==x.pr)st.view='all';refresh();
+  walk={mode:'route',id,pr:x.pr,pts,seg:0,d:0,done:0,tot,x:pts[0][0],y:pts[0][1],h:Math.atan2(pts[1][1]-pts[0][1],pts[1][0]-pts[0][0])*180/Math.PI,play:true};pad.hidden=true;enterWalk()}
+function startFree(){const r=st.sel&&R[st.sel]?R[st.sel]:null;const p=r?r.door:N.H1b;st.sel=null;refresh();
+  walk={mode:'free',x:p[0],y:p[1],h:-90,near:null};pad.hidden=false;enterWalk()}
+function stopWalk(){walk=null;cancelAnimationFrame(raf);stage.classList.remove('walking');hud.hidden=true;pad.hidden=true;const w=plan.querySelector('.walker');if(w)w.remove();SR.getElementById('hintL').textContent='Toca un salón para ver su ruta. Arrastra con el mouse o usa ⟲ ⟳ para girar.';camera()}
+function hudRoute(){const c=PRC[walk.pr],r=ROOMS.find(q=>q.id===walk.id),pct=Math.min(100,walk.done/walk.tot*100),left=Math.max(0,Math.round(m(walk.tot-walk.done)));
+  const fin=walk.seg>=walk.pts.length-1;
+  hud.innerHTML=fin?`<b style="color:${c.c}">Llegaste al Punto ${c.k}</b><span>Fórmate con tu grupo y espera el pase de lista.</span><button type="button" id="hR">Repetir</button><button type="button" id="hX">Salir</button>`
+   :`<b>${esc(r.name)} → <span style="color:${c.c}">Punto ${c.k}</span></b><span class="bar2"><i style="width:${pct.toFixed(0)}%;background:${c.c}"></i></span><span>${left} m</span><button type="button" id="hP">${walk.play?'Pausa':'Seguir'}</button><button type="button" id="hX">Salir</button>`;
+  const b=id=>hud.querySelector(id);if(b('#hP'))b('#hP').onclick=()=>{walk.play=!walk.play;hudRoute()};if(b('#hR'))b('#hR').onclick=()=>startRoute(walk.id);b('#hX').onclick=stopWalk}
+function hudFree(){let best=null,bd=1e9;ROUTABLE.forEach(r=>{const cx=Math.max(r.x,Math.min(walk.x,r.x+r.w)),cy=Math.max(r.y,Math.min(walk.y,r.y+r.h)),d=Math.hypot(walk.x-cx,walk.y-cy);if(d<bd){bd=d;best=r}});
+  const id=bd<22&&best?best.id:null;if(id===walk.near&&hud.innerHTML)return;walk.near=id;
+  const x=id&&R[id];hud.innerHTML=(x?`<b>Cerca de ${esc(best.name)}:</b><span>su punto es el <b style="color:${PRC[x.pr].c}">${PRC[x.pr].k}</b></span><button type="button" id="hG">Seguir su ruta</button>`:`<b>Recorrido libre</b><span>Acércate a un salón para ver su punto.</span>`)+`<button type="button" id="hX">Salir</button>`;
+  hud.querySelector('#hX').onclick=stopWalk;const g=hud.querySelector('#hG');if(g)g.onclick=()=>startRoute(id)}
+function blocked(x,y){if(x<-10||y<-10||x>784||y>414)return true;return OBST.some(r=>r.kind==='house'&&x>r.x-2&&x<r.x+r.w+2&&y>r.y-2&&y<r.y+r.h+2)}
+function tick(t){if(!walk)return;const dt=lastT?Math.min(.05,(t-lastT)/1000):0;lastT=t;
+  if(walk.mode==='route'){if(walk.play&&walk.seg<walk.pts.length-1){let mv=16*dt;while(mv>0&&walk.seg<walk.pts.length-1){const a=walk.pts[walk.seg],b=walk.pts[walk.seg+1],L=len(a,b),rem=L-walk.d;if(mv<rem){walk.d+=mv;walk.done+=mv;mv=0}else{mv-=rem;walk.done+=rem;walk.seg++;walk.d=0}}
+      const i=Math.min(walk.seg,walk.pts.length-2),a=walk.pts[i],b=walk.pts[i+1],L=len(a,b)||1,f=walk.seg>=walk.pts.length-1?1:walk.d/L;walk.x=a[0]+(b[0]-a[0])*f;walk.y=a[1]+(b[1]-a[1])*f;
+      const th=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;walk.h+=angD(walk.h,th)*Math.min(1,dt*4)}
+    drawWalker(PRC[walk.pr].c);if(!walk.lastHud||t-walk.lastHud>200||walk.seg>=walk.pts.length-1&&!walk.fin){walk.lastHud=t;if(walk.seg>=walk.pts.length-1)walk.fin=true;hudRoute()}}
+  else{const tr=(keys.l?-1:0)+(keys.r?1:0),fw=(keys.f?1:0)-(keys.b?1:0);walk.h+=tr*100*dt;
+    if(fw){const sp=24*dt*fw,rad=walk.h*Math.PI/180,nx=walk.x+Math.cos(rad)*sp,ny=walk.y+Math.sin(rad)*sp;if(!blocked(nx,ny)){walk.x=nx;walk.y=ny}else if(!blocked(nx,walk.y))walk.x=nx;else if(!blocked(walk.x,ny))walk.y=ny}
+    drawWalker('var(--ink)');hudFree()}
+  walkCam();raf=requestAnimationFrame(tick)}
+const KM={ArrowUp:'f',KeyW:'f',ArrowDown:'b',KeyS:'b',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
+addEventListener('keydown',e=>{if(walk&&walk.mode==='free'&&KM[e.code]&&!/INPUT|SELECT|TEXTAREA/.test((SR.activeElement||document.activeElement).tagName)){keys[KM[e.code]]=true;e.preventDefault()}});
+addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=false});
+pad.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;try{b.setPointerCapture(e.pointerId)}catch(_){} });['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+
+/* ---------- eventos ---------- */
+SR.querySelectorAll('.tab').forEach(t=>t.onclick=()=>setView(t.dataset.v));
+SR.getElementById('b3d').onclick=()=>{st.is3d=!st.is3d;camera();save()};
+SR.getElementById('bl').onclick=()=>{st.rz-=45;camera();save()};
+SR.getElementById('br').onclick=()=>{st.rz+=45;camera();save()};
+SR.getElementById('zi').onclick=()=>{st.zoom=Math.min(3,st.zoom*1.25);camera()};
+SR.getElementById('zo').onclick=()=>{st.zoom=Math.max(.5,st.zoom/1.25);camera()};
+let drag=null,moved=false;
+stage.addEventListener('pointerdown',e=>{if(walk||e.pointerType==='touch'||!st.is3d)return;drag={x:e.clientX,y:e.clientY,rx:st.rx,rz:st.rz};moved=false});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<5)return;moved=true;stage.classList.add('drag');st.rz=drag.rz+dx*.35;st.rx=Math.max(10,Math.min(72,drag.rx-dy*.25));camera()});
+addEventListener('pointerup',()=>{if(drag){drag=null;stage.classList.remove('drag');save()}});
+plan.addEventListener('click',e=>{if(walk)return;if(moved){moved=false;return}const el=e.target.closest('.room,[data-x]');if(!el){select(null);return}const id=el.dataset.id||el.dataset.x;select(st.sel===id?null:id)});
+plan.addEventListener('keydown',e=>{const el=e.target.closest('.room');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(el.dataset.id)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(walk)stopWalk();else if(st.sel)select(null)}});
+addEventListener('resize',()=>{if(!walk)camera()});addEventListener('hashchange',readHash);
+const cm=SR.getElementById('cm'),gp=SR.getElementById('gp');cm.value=st.cm;gp.value=st.gp;
+cm.oninput=()=>{const v=+cm.value;if(v>=20&&v<=120){st.cm=v;update()}};
+gp.oninput=()=>{const v=+gp.value;if(v>=5&&v<=60){st.gp=v;update()}};
+SR.getElementById('copy').onclick=()=>{const L=['¿A DÓNDE ME DIRIJO EN CASO DE SISMO? · Sec. Gral. 21 de Noviembre',''];
+  Object.keys(PR).forEach(k=>{const rs=ROUTABLE.filter(r=>R[r.id]&&R[r.id].pr===k);if(!rs.length)return;L.push(`PUNTO DE REUNIÓN ${PRC[k].k} (${PR[k].d}):`);
+    rs.forEach(r=>{const x=R[r.id];L.push(`- ${r.name}${r.nave?' ('+r.nave+')':''}: sale por el lado ${SIDES[x.side]}${corrs(x).length?', '+corrs(x).map(c=>CORR[c][0]).join(' → '):''}; ≈ ${Math.round(m(x.L))} m, ${fmtT(sec(x.L))}`)});L.push('')});
+  const msg=SR.getElementById('copyMsg');navigator.clipboard.writeText(L.join('\n')).then(()=>msg.textContent='Copiado. Pégalo en WhatsApp o en un documento.').catch(()=>msg.textContent='No se pudo copiar automáticamente.')};
+update();readHash();
+
+window.sismoInfo=id=>{const x=R[id];return x?{k:PRC[x.pr].k,c:{PR1:'#1f6fe0',PR2:'#ec6f00',PR3:'#8a3fc8'}[x.pr],d:PR[x.pr].d,m:Math.round(m(x.L)),t:fmtT(sec(x.L))}:null};
+window.sismoGo=id=>{if(walk)stopWalk();select(id)};
+window.sismoShown=()=>{if(!walk)camera()};
+new MutationObserver(()=>{for(const c of SR.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(SR,{childList:true,subtree:true});
+}
+})();
+</script>
 
 <div class="tip" id="tip" role="tooltip"></div>
 
@@ -375,16 +938,12 @@ document.getElementById('dl').onclick=async()=>{
   const st=document.getElementById('dlState'),btn=document.getElementById('dl');
   btn.disabled=true;st.textContent='Preparando la descarga…';
   try{
-    const resp=await fetch('img/plano-escolar.png');
-    if(!resp.ok)throw new Error('http');
-    const blob=await resp.blob();
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-    a.href=url;a.download='plano-escolar.png';
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),4000);
-    st.textContent='Imagen descargada.';
-  }catch(e){st.innerHTML='No se pudo descargar automáticamente. <a href="img/plano-escolar.png" target="_blank" rel="noopener">Abre la imagen en otra pestaña</a> y guárdala desde ahí (clic derecho → Guardar imagen).';}
+    const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
+    if(!dl){st.innerHTML='La descarga directa no está disponible aquí. <a href="plano-escolar.png" target="_blank" rel="noopener">Abre la imagen en otra pestaña</a> y guárdala desde ahí.';return}
+    const blob=await (await fetch('plano-escolar.png')).blob();
+    const r=await dl.save({filename:'plano-escolar.png',data:blob});
+    st.textContent=r&&r.status==='saved'?'Imagen descargada.':'';
+  }catch(e){st.textContent=e&&e.code==='declined'?'':'No se pudo descargar la imagen. Intenta de nuevo.'}
   finally{btn.disabled=false}
 };
 document.getElementById('rotL').onclick=()=>{rz-=45;fit()};
@@ -394,6 +953,18 @@ let drag=null,moved=false;
 stage.addEventListener('pointerdown',e=>{if(!is3d||e.pointerType==='touch')return;drag={x:e.clientX,y:e.clientY,rx,rz};moved=false});
 window.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!moved&&Math.hypot(dx,dy)<5)return;moved=true;stage.classList.add('dragging');hideTip();rz=drag.rz+dx*.35;rx=Math.max(0,Math.min(72,drag.rx-dy*.25));fit()});
 window.addEventListener('pointerup',()=>{if(drag){drag=null;stage.classList.remove('dragging')}});
+
+/* ---------- pestañas: plano / sismo ---------- */
+const SISMO_HASH=['sismo','general','punto-1','punto-2','punto-3'];
+function showTab(t,fromHash){const s=t==='sismo';
+  document.getElementById('view-plano').hidden=s;document.getElementById('sismo-host').hidden=!s;
+  document.getElementById('tab-plano').setAttribute('aria-selected',!s);document.getElementById('tab-sismo').setAttribute('aria-selected',s);
+  hideTip();
+  if(s){requestAnimationFrame(()=>{if(window.sismoShown)window.sismoShown()})}else fit();
+  if(!fromHash){try{history.replaceState(null,'','#'+(s?'sismo':'plano'))}catch(e){}}}
+document.getElementById('tab-plano').onclick=()=>showTab('plano');
+document.getElementById('tab-sismo').onclick=()=>showTab('sismo');
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(SISMO_HASH.includes(h))showTab('sismo',true);else if(h==='plano')showTab('plano',true)});
 
 /* ---------- tooltip ---------- */
 const tip=document.getElementById('tip');let hovId=null;
@@ -461,8 +1032,10 @@ function renderCard(){
       ${i.maestros.length?`<ul class="teachers">${i.maestros.map(m=>`<li><span class="av">${esc(initials(m.nombre))}</span><div><div class="n">${esc(m.nombre)}</div><div class="m">${esc([m.materia,m.turno].filter(Boolean).join(' · ')||'—')}</div></div></li>`).join('')}</ul>`
         :`<div class="empty">Todavía no hay maestros asignados a este espacio.${canEdit!==false?' Usa “Editar” para agregarlos.':''}</div>`}
       ${i.descripcion?`<h3>Notas</h3><p class="desc">${esc(i.descripcion)}</p>`:''}
+      ${(()=>{const sx=window.sismoInfo?window.sismoInfo(r.id):null;return sx?`<h3>En caso de sismo</h3><button type="button" class="sismo-go" id="goS" style="--pc:${sx.c}"><b>${esc(sx.k)}</b><span>Ir al punto de reunión ${esc(sx.k)}<small>${esc(sx.d)} · ≈ ${esc(sx.m)} m, ${esc(sx.t)}</small></span></button>`:''})()}
       <div class="row"><span class="status" id="st"></span>${canEdit!==false?'<button class="btn primary" type="button" id="edit">Editar</button>':''}</div>`;
     const b=d.querySelector('#edit');if(b)b.onclick=()=>{editing=true;renderCard()};
+    const gs=d.querySelector('#goS');if(gs)gs.onclick=()=>{const id=r.id;closeCard();showTab('sismo');if(window.sismoGo)window.sismoGo(id);window.scrollTo(0,0)};
   }else{
     const ms=i.maestros.length?i.maestros:[{nombre:'',materia:'',turno:''}];
     d.innerHTML=`<h2 id="dTitle" style="font-size:26px">Editar ${esc(r.base)}${r.nave?' · '+esc(r.nave):''}</h2>
@@ -524,32 +1097,9 @@ async function boot(){
     saveState.textContent='Los cambios se guardan solo en este navegador';
   }
   if(canEdit===false)saveState.textContent='Vista de consulta';
-  reportHeight();
 }
-
-/* ---------- modo incrustado (iframe en rf.html): oculta controles y avisa la altura real ---------- */
-try{
-  if(new URLSearchParams(location.search).get('embed')==='1'){
-    document.body.classList.add('is-embed');
-  }
-}catch(e){}
-function reportHeight(){
-  if(window.parent && window.parent!==window){
-    try{
-      const h=Math.ceil(document.documentElement.getBoundingClientRect().height);
-      window.parent.postMessage({type:'plano-altura',height:h},'*');
-    }catch(e){}
-  }
-}
-window.addEventListener('load',reportHeight);
-window.addEventListener('resize',reportHeight);
-if('ResizeObserver' in window){
-  new ResizeObserver(reportHeight).observe(document.body);
-}else{
-  setInterval(reportHeight,800);
-}
-
 boot();
+if(SISMO_HASH.includes(location.hash.slice(1)))setTimeout(()=>showTab('sismo',true),0);
 })();
 </script>
 
